@@ -18,7 +18,7 @@ case "$STAGE" in
   baseline)
     # CPU baseline (grouped CV + official dev). Task data is not in this repo: clone the public task repo.
     cd "$(dirname "$0")"
-    ROOT="${DICO_ROOT:-$WORK/task-repo}"
+    ROOT="${DICO_ROOT:-${WORK%/}_task-repo}"   # outside $WORK: task data must not land in the result zip
     if [ ! -d "$ROOT/final_data" ]; then
       git clone --depth 1 "${DICO_TASK_REPO:-https://github.com/ilopezgazpio/SemEval-2027-Task-X-DiCo-NLI}" "$ROOT"
     fi
