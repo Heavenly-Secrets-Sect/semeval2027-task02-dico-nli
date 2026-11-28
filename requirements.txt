@@ -1,0 +1,6 @@
+numpy
+scipy
+scikit-learn>=1.3
+# only for src/dico_nli/encoder.py (preinstalled on Kaggle; install torch for your platform)
+torch
+transformers>=4.40
