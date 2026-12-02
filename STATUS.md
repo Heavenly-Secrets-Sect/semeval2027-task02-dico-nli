@@ -23,3 +23,6 @@ Last updated: 2026-12-03. Update this file at the end of every working session. 
 ## Open questions and unverified items
 - Whether internal reversal (arm A) counts as model-derived consistency; submission limits on the Codabench page. Until answered, arm A is never the submission path.
 - Kaggle runtime of mDeBERTa fp16 (GPU-h is an estimate); `transformers`/`peft`/`bitsandbytes` versions are ranges, not pinned.
+
+## Rule-1 note on c1b (checker, 2026-12-03)
+`RobustFitter` (src/dico_nli/c1b/run.py) retries at half lr when the whole evaluated set is predicted as one class. This is label-free and only used for CV/dev analysis, but it lets the test-set prediction distribution pick the model. Before any c1b model feeds a submission, decide the retry on a held-out training split instead (or drop it). Not covered by tests/test_rule1.py.

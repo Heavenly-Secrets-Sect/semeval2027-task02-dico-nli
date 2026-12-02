@@ -13,6 +13,7 @@ on_exit() {  # any non-zero exit without a zip yet -> zip the whole stage dir as
   local rc=$?
   if [ $rc -ne 0 ] && [ -z "$ZIPPED" ]; then
     echo "EXIT rc=$rc: zipping $WORK as FAILED" >&2
+    sleep 1  # let tee flush the last log lines
     ( cd "$WORK" && zip -qr "$OUT/${STAGE}_s${SESSION}_FAILED.zip" . ) || true
   fi
 }
@@ -92,8 +93,8 @@ case "$STAGE" in
     # C1b: encoder comparison, plain head only (rule-1 safe; the anti head is never run here). Session k -> models via configs/c1b_encoders.json:
     #   1 xlmr_large | 2 e5_large | 3 mdeberta (5-seed reference) + labse + berteus_eu (+ Mixed track). Seeds 42/123/2024/7/99, seed-major,
     #   resume-safe per (model, track, seed, fold) job; stops STARTING jobs BUDGET_HOURS-0.75h after the script began.
-    cd "$(dirname "$0")"; c1_install; task_data
     START="$(date +%s)"; BUDGET_H="${BUDGET_HOURS:-10}"
+    cd "$(dirname "$0")"; c1_install; task_data
     DEADLINE=$((START + $(python3 -c "print(int(($BUDGET_H - 0.75) * 3600))")))
     case "$SESSION" in ''|*[!0-9]*) echo "session must be an integer" >&2; exit 3 ;; esac
     MODELS="$(PYTHONPATH=src python3 -c "from dico_nli.c1b import models as m; print(' '.join(m.session_plan(m.load('configs/c1b_encoders.json'), $SESSION)['models']))")" || exit 3
