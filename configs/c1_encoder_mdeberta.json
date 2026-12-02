@@ -1,0 +1,16 @@
+{
+  "model": "microsoft/mdeberta-v3-base",
+  "lr": 2e-5,
+  "head_lr": 2e-5,
+  "epochs": 4,
+  "batch_units": 16,
+  "max_len": 64,
+  "warmup": 0.1,
+  "weight_decay": 0.01,
+  "folds": 5,
+  "seeds": [42, 123, 2024],
+  "mixed_seeds": [42],
+  "lambdas": [0.0, 0.1, 0.5, 1.0],
+  "lambda_select_track": 1,
+  "kill_A_hardcons_margin": 0.02
+}
