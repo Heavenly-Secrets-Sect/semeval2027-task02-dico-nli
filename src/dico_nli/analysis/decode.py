@@ -1,9 +1,11 @@
-"""Joint decoding: pick compatible label pairs for an item and its reverse."""
+"""DEV ANALYSIS ONLY, forbidden by Codabench rule 1 for any submission.
+
+Joint decoding: pick compatible label pairs for an item and its reverse."""
 from __future__ import annotations
 
 import numpy as np
 
-from .data import LABELS, REVERSE
+from ..data import LABELS, REVERSE
 
 REVERSIBLE = ("EQUIVALENCE", "FORWARD_ENTAILMENT", "BACKWARD_ENTAILMENT")
 

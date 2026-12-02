@@ -3,8 +3,9 @@ from pathlib import Path
 
 import numpy as np
 
-from dico_nli.data import DEFAULT_ROOT, LABELS, link_reverses, read_rows, split_path
-from dico_nli.decode import decode
+from dico_nli.analysis.decode import decode
+from dico_nli.analysis.links import link_reverses
+from dico_nli.data import DEFAULT_ROOT, LABELS, read_rows, split_path
 from dico_nli.models import swap_augment
 
 

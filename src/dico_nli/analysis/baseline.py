@@ -1,6 +1,8 @@
-"""Baseline pipeline: grouped CV on train+dev, official-dev check, prediction files.
+"""DEV ANALYSIS ONLY, forbidden by Codabench rule 1 for any submission (link_reverses, joint decode, layout rule).
 
-    python -m dico_nli.baseline --out results/baseline
+Baseline pipeline: grouped CV on train+dev, official-dev check, prediction files.
+
+    python -m dico_nli.analysis.baseline --out results/baseline
 
 Run from the repo root with PYTHONPATH=src (see README).
 """
@@ -18,9 +20,11 @@ from pathlib import Path
 
 import numpy as np
 
-from . import data
+from .. import data
+from ..evalutil import data_hash, git_sha, grouped_folds, merged_reference, ms, score
+from ..models import TfidfLR, constant_proba, swap_augment
 from .decode import decode
-from .models import TfidfLR, constant_proba, swap_augment
+from .links import link_reverses
 
 # variant -> (model, swap-augment, joint, struct)
 VARIANTS = {
@@ -37,7 +41,7 @@ RUN_FIELDS = "run_id,date,commit,cycle,variant,seed,split,fold,metric,value,gpu_
 
 def load(root: Path, split: str, track: int):
     rows = data.read_rows(data.split_path(root, split, track))
-    return rows, data.link_reverses(rows)
+    return rows, link_reverses(rows)
 
 
 def predict_variant(name: str, train: list[dict], test: list[dict], test_rev: list[int], seed: int) -> list[str]:
@@ -54,33 +58,6 @@ def predict_variant(name: str, train: list[dict], test: list[dict], test_rev: li
     return decode(m.predict_proba(q1, q2), m.classes, test_rev, joint=joint, struct=struct)
 
 
-def score(root: Path, gold_path: Path, pred: dict[str, str], subset: set[str] | None = None) -> dict[str, float]:
-    """Official metrics (organizers' code); `subset` restricts gold to closed groups (CV folds)."""
-    data.use_official_scorer(root)
-    from evaluation_functions.io import read_reference_file
-    from evaluation_functions.metrics import compute_evaluation
-    gold = {g.instance_id: g for g in read_reference_file(gold_path) if subset is None or g.instance_id in subset}
-    rep = compute_evaluation(gold, {k: pred[k] for k in gold})
-    return {"weighted_f1": rep.weighted_f1, "hard_cons": rep.hard_cons, "soft_cons": rep.soft_cons}
-
-
-def grouped_folds(pair_ids: list[str], k: int, seed: int) -> list[set[str]]:
-    ids = sorted(set(pair_ids))
-    random.Random(seed).shuffle(ids)
-    return [set(ids[f::k]) for f in range(k)]
-
-
-def merged_reference(root: Path, track: int, out: Path) -> Path:
-    """train+dev reference rows in one file (ids are unique across splits)."""
-    rows = []
-    for split in ("train", "dev"):
-        rows += data.read_rows(data.split_path(root, split, track, "reference"))
-    with out.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
-        w.writeheader(); w.writerows(rows)
-    return out
-
-
 def cv_track(root, track, variants, seeds, k, tmp: Path):
     tr, _ = load(root, "train", track)
     dv, _ = load(root, "dev", track)
@@ -91,7 +68,7 @@ def cv_track(root, track, variants, seeds, k, tmp: Path):
         for held in grouped_folds([r["pair_id"] for r in allrows], k, s):
             test = [r for r in allrows if r["pair_id"] in held]
             train = [r for r in allrows if r["pair_id"] not in held]
-            rev = data.link_reverses(test)
+            rev = link_reverses(test)
             ids = {r["instance_id"] for r in test}
             for v in variants:
                 pred = dict(zip((r["instance_id"] for r in test), predict_variant(v, train, test, rev, s)))
@@ -113,24 +90,6 @@ def dev_track(root, track, variants, out: Path, seed=42):
             w.writerows((r["instance_id"], lab) for r, lab in zip(dv, labels))
         res[v] = score(root, gold, {r["instance_id"]: lab for r, lab in zip(dv, labels)})
     return res
-
-
-def data_hash(root: Path) -> str:
-    h = hashlib.sha1()
-    for p in sorted((root / "final_data").glob("*/dico_nli_*_participant_labeled.csv")):
-        h.update(p.name.encode()); h.update(p.read_bytes())
-    return h.hexdigest()[:12]
-
-
-def git_sha() -> str:
-    try:
-        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
-    except Exception:
-        return "unknown"
-
-
-def ms(vals):
-    return f"{st.mean(vals):.3f}±{st.stdev(vals) if len(vals) > 1 else 0.0:.3f}"
 
 
 def main(argv=None):

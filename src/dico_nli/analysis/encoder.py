@@ -1,6 +1,8 @@
-"""Optional: fine-tune a small multilingual encoder (pair classification), train -> official dev.
+"""DEV ANALYSIS ONLY, forbidden by Codabench rule 1 (joint decode variants).
 
-    PYTHONPATH=src python -m dico_nli.encoder --track 1 --out results/encoder
+Optional: fine-tune a small multilingual encoder (pair classification), train -> official dev.
+
+    PYTHONPATH=src python -m dico_nli.analysis.encoder --track 1 --out results/encoder
 
 Exploratory arm: dev only (no grouped CV), seeds differ in init/shuffle.
 """
@@ -16,10 +18,11 @@ import numpy as np
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from . import data
-from .baseline import load, score
+from .. import data
+from ..evalutil import score
+from ..models import swap_augment
+from .baseline import load
 from .decode import decode
-from .models import swap_augment
 
 CLASSES = sorted(data.LABELS)
 

@@ -23,7 +23,7 @@ case "$STAGE" in
       git clone --depth 1 "${DICO_TASK_REPO:-https://github.com/ilopezgazpio/SemEval-2027-Task-X-DiCo-NLI}" "$ROOT"
     fi
     if [ ! -f "$WORK/baseline/summary.json" ]; then   # resume-safe: skip finished work
-      PYTHONPATH=src python3 -m dico_nli.baseline --root "$ROOT" --out "$WORK/baseline" --cycle "${CYCLE:-C0}"
+      PYTHONPATH=src python3 -m dico_nli.analysis.baseline --root "$ROOT" --out "$WORK/baseline" --cycle "${CYCLE:-C0}"
     fi
     test -f "$WORK/baseline/summary.json" || { echo "baseline produced no summary" >&2; exit 4; }
     echo "session=$SESSION stage=$STAGE sha=${CI_SHA:-unknown}" > "$WORK/info.txt"
