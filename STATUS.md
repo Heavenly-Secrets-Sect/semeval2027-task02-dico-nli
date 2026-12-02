@@ -10,12 +10,16 @@ Last updated: 2026-12-02. Update this file at the end of every working session. 
 - Dates: Development until 10 Jan 2027 06:59 GMT+7; final evaluation 10 Jan 07:00 to 1 Feb 06:59 GMT+7; paper in February (tentative). Submission limits are shown on the Codabench submission page.
 
 ## Current state
-- Phase: Khởi động (C0 done)
-- C0 done, but its layout shortcut (pairs with a reverse are never NEGATIVE_OTHER) and the link_reverses/joint-decode variants are FORBIDDEN by rule 1 for any submission (test has no pair_id); keep them only as a documented analysis of dev. Swap-augmentation lowered CV. Variant budget 7/8 used.
-- Numbers: tfidf_lr grouped CV (by pair_id): EN wF1 .623 / Hard .649; ES .626 / .650; EU .583 / .615; Mixed .569 / .600. Dev EN wF1 .595 Hard .603 Soft .798. Organizer pilot (DeBERTa-v3-base, EN, other data): .75 / .79 Hard / .84 Soft.
+- Phase: Khởi động (C0 done; C1 code ready, not run)
+- C0 done, but its layout shortcut and the link_reverses/joint-decode variants are FORBIDDEN by rule 1 for any submission; they now live in `src/dico_nli/analysis/` (dev analysis only) and tests/test_rule1.py asserts the submission code (`dico_nli.c1`, `c2_llm_lora`, data, models, evalutil) never imports them. Variant budget raised 8 -> 14 (PROTOCOL change log); C1 will use 5 (12/14 after C1).
+- C1 built (2026-12-02), not run on Kaggle: stage `c1_encoder` (mDeBERTa-v3-base; arm B plain single pass with training-only swap augmentation + KL consistency loss, lambda sweep 0/0.1/0.5/1; arm A ANTI head behind `--arm anti`, rule-1 gray zone, CV only) and stage `c1_smoke`; C2 stage `c2_llm_lora` (Qwen2.5-7B 4-bit LoRA) is code + config only and refuses to start without C2_CONFIRM=1. 21 unit tests pass; local CPU smoke (2 steps, multilingual-e5-small) passes both arms. Estimated C1 cost ~4 GPU-h on 2xT4 (unmeasured; the smoke stage on Kaggle gives the first real timing).
+- `kaggle-run.yml` still `STAGE=smoke`.
+- Numbers: tfidf_lr grouped CV (by pair_id): EN wF1 .623 / Hard .649; ES .626 / .650; EU .583 / .615; Mixed .569 / .600. Dev EN wF1 .595 Hard .603 Soft .798. Organizer pilot (DeBERTa-v3-base, EN, other data): .75 / .79 Hard / .84 Soft. No C1 numbers yet.
 
 ## Next step
-- Drop the layout-based variants from any submission candidate. C1: fine-tune XLM-R-base/mDeBERTa on single instances (EN/ES/EU), 3 seeds x 5 folds, ~2 GPU-h (needs approval and a raised variant budget logged in PROTOCOL.md). Ask the organizers whether a model that reverses an instance internally counts as "model-derived consistency".
+- Get approval, then run `c1_smoke` (release; checks fp16 + mDeBERTa on 2xT4, ~0.1 GPU-h), then `c1_encoder` (~4 GPU-h). After the run: `python3 -m dico_nli.c1.run --mode aggregate --out <unzipped>/c1 --runs-csv runs.csv`, add the C1 result to its card, apply the kill rule for arm A.
+- Send docs/ORGANIZER_QUESTION.md (internal reversal under rule 1; submission limit). Not sent yet.
 
 ## Open questions and unverified items
-- Whether internal reversal counts as model-derived consistency; submission limits on the Codabench page.
+- Whether internal reversal (arm A) counts as model-derived consistency; submission limits on the Codabench page. Until answered, arm A is never the submission path.
+- Kaggle runtime of mDeBERTa fp16 (GPU-h is an estimate); `transformers`/`peft`/`bitsandbytes` versions are ranges, not pinned.

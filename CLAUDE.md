@@ -17,6 +17,7 @@ This repo is public: never write private information (accounts, teammates, crede
 
 ## Hard rules
 - Never commit `.env`, tokens, webhook URLs, result zips, or task data (repo is public; data licenses may forbid it).
+- Codabench rule 1: a prediction depends on its instance alone. Never import `dico_nli.analysis` (link_reverses, joint decode, layout rule) from submission code; arm A (`--arm anti`) is a gray zone pending an organizer ruling and never the default.
 - Do not create a release, launch a Kaggle session, or submit to the task platform without asking.
 - Do not change the frozen evaluation protocol in `PROTOCOL.md` after seeing results without an entry in its change log. One card per cycle in `cycles.md`, one row per run in `runs.csv`. Never use a leaderboard as a dev set.
 - Do not put this repo's URL or author names in a double-blind submission before camera-ready.
