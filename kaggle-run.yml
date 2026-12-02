@@ -1,12 +1,10 @@
 # Run manifest for the message-talisman Kaggle bot (see message-talisman/docs/kaggle-ci).
 notebook: dico-nli-ci        # dedicated CI slug; never reuse a hand-run notebook
-sessions: 1
+sessions: 3            # 1 xlmr_large | 2 e5_large | 3 mdeberta ref (5 seeds) + labse + berteus_eu + Mixed
 accelerator: gpu       # 2 x Tesla T4
 internet: true         # needed to clone the repo, pip and download models/datasets
-budget_hours: 5        # c1_encoder (~4 GPU-h); resume-safe, a cut session still leaves a zip
+budget_hours: 10       # c1b_night; resume-safe, stops starting jobs 0.75 h before the budget, a cut session still leaves a zip
+est_hours: 7           # s1 ~5.5 h, s2 ~5.5 h, s3 ~3 h wall on 2xT4 (see cycles.md C1b); large-model job time is an extrapolation
 setup: ""
-run: "STAGE=c1_encoder bash run_kaggle.sh {session}"
-# Planned run lines (do NOT switch the line above without approval; each needs a release):
-#   run: "STAGE=c1_smoke bash run_kaggle.sh {session}"        # ~0.1 GPU-h, checks fp16 + mDeBERTa on 2xT4
-#   run: "STAGE=c1_encoder bash run_kaggle.sh {session}"      # ~4 GPU-h, set budget_hours accordingly
-#   C2 (prepared, not approved): STAGE=c2_llm_lora C2_CONFIRM=1 bash run_kaggle.sh {session}
+run: "STAGE=c1b_night bash run_kaggle.sh {session}"
+# Earlier stages: STAGE=c1_smoke, STAGE=c1_encoder (C1, done). C2 (prepared, not approved): STAGE=c2_llm_lora C2_CONFIRM=1 bash run_kaggle.sh {session}

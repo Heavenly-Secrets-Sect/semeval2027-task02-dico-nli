@@ -7,6 +7,16 @@ STAGE="${STAGE:-smoke}"
 OUT="${CI_OUTPUT_DIR:-/kaggle/working}"
 WORK="${CI_WORK_DIR:-/kaggle/temp/work}"
 mkdir -p "$OUT" "$WORK"
+exec > >(tee -a "$WORK/session.log") 2>&1   # everything lands in the zip (also on failure)
+ZIPPED=""
+on_exit() {  # any non-zero exit without a zip yet -> zip the whole stage dir as <stage>_s<k>_FAILED.zip
+  local rc=$?
+  if [ $rc -ne 0 ] && [ -z "$ZIPPED" ]; then
+    echo "EXIT rc=$rc: zipping $WORK as FAILED" >&2
+    ( cd "$WORK" && zip -qr "$OUT/${STAGE}_s${SESSION}_FAILED.zip" . ) || true
+  fi
+}
+trap on_exit EXIT
 
 nvidia-smi -L | grep -q GPU || { echo "no GPU" >&2; exit 2; }
 NGPU="$(nvidia-smi -L | grep -c GPU)"
@@ -28,6 +38,7 @@ par() {  # par <module> <args...>: one worker per GPU, jobs sharded i/NGPU; fail
   return $rc
 }
 finish() {  # exactly one zip in $OUT; $1 = suffix
+  ZIPPED=1
   ( cd "$WORK" && zip -qr "$OUT/${STAGE}_s${SESSION}${1:-}.zip" . )
   ls -l "$OUT"
 }
@@ -76,6 +87,40 @@ case "$STAGE" in
     PYTHONPATH=src python3 -m dico_nli.c1.run --mode aggregate --root "$ROOT" --out "$C1" || RC=1
     echo "session=$SESSION stage=$STAGE sha=${CI_SHA:-unknown} ngpu=$NGPU" > "$WORK/info.txt"
     if [ $RC -ne 0 ]; then finish _PARTIAL; echo "c1_encoder: failed jobs, partial results zipped" >&2; exit 6; fi
+    ;;
+  c1b_night)
+    # C1b: encoder comparison, plain head only (rule-1 safe; the anti head is never run here). Session k -> models via configs/c1b_encoders.json:
+    #   1 xlmr_large | 2 e5_large | 3 mdeberta (5-seed reference) + labse + berteus_eu (+ Mixed track). Seeds 42/123/2024/7/99, seed-major,
+    #   resume-safe per (model, track, seed, fold) job; stops STARTING jobs BUDGET_HOURS-0.75h after the script began.
+    cd "$(dirname "$0")"; c1_install; task_data
+    START="$(date +%s)"; BUDGET_H="${BUDGET_HOURS:-10}"
+    DEADLINE=$((START + $(python3 -c "print(int(($BUDGET_H - 0.75) * 3600))")))
+    case "$SESSION" in ''|*[!0-9]*) echo "session must be an integer" >&2; exit 3 ;; esac
+    MODELS="$(PYTHONPATH=src python3 -c "from dico_nli.c1b import models as m; print(' '.join(m.session_plan(m.load('configs/c1b_encoders.json'), $SESSION)['models']))")" || exit 3
+    MIXED="$(PYTHONPATH=src python3 -c "from dico_nli.c1b import models as m; print(int(m.session_plan(m.load('configs/c1b_encoders.json'), $SESSION)['mixed']))")" || exit 3
+    TR="1 2 3"; [ "$MIXED" = "1" ] && TR="1 2 3 4"
+    C1B="$WORK/c1b"; RC=0
+    echo "c1b_night session=$SESSION models=[$MODELS] tracks=[$TR] ngpu=$NGPU deadline_in_s=$((DEADLINE - START))"
+    # smoke gate: 2 optimizer steps of the real model(s) at the real batch size; fails fast (minutes) on imports/paths/tokenization/format/memory
+    for key in $MODELS; do
+      PYTHONPATH=src python3 -m dico_nli.c1b.run --model-key "$key" --smoke --root "$ROOT" --out "$WORK/c1b_smoke" || { echo "SMOKE GATE FAILED for $key" >&2; exit 5; }
+      if ! grep -q '"skip": true' "$WORK/c1b_smoke/$key/resolved_model.json" 2>/dev/null; then
+        PYTHONPATH=src python3 -m dico_nli.c1b.check_smoke "$WORK/c1b_smoke/$key" || { echo "SMOKE OUTPUT CHECK FAILED for $key" >&2; exit 5; }
+      fi
+    done
+    for key in $MODELS; do
+      if [ "$(date +%s)" -ge "$DEADLINE" ]; then echo "deadline reached: not starting $key" >&2; continue; fi
+      par dico_nli.c1b.run --model-key "$key" --tracks $TR --root "$ROOT" --out "$C1B" --deadline-epoch "$DEADLINE" || RC=1
+    done
+    RUNS=""
+    for key in $MODELS; do
+      [ -d "$C1B/$key/jobs" ] || continue
+      PYTHONPATH=src python3 -m dico_nli.c1b.run --model-key "$key" --mode aggregate --root "$ROOT" --out "$C1B" || RC=1
+      RUNS="$RUNS $key=$C1B/$key"
+    done
+    case " $RUNS " in *" mdeberta="*) PYTHONPATH=src python3 -m dico_nli.analysis.paired_dev --runs $RUNS --reference mdeberta --root "$ROOT" --out "$C1B/paired_session$SESSION.json" > "$C1B/paired_session$SESSION.log" 2>&1 || echo "paired analysis failed (non-fatal; rerun offline)" >&2 ;; esac
+    echo "session=$SESSION stage=$STAGE sha=${CI_SHA:-unknown} ngpu=$NGPU models=$MODELS" > "$WORK/info.txt"
+    if [ $RC -ne 0 ]; then finish _PARTIAL; echo "c1b_night: failed jobs, partial results zipped" >&2; exit 6; fi
     ;;
   c2_llm_lora)
     # PREPARED, NOT RUN. Qwen2.5-7B-Instruct 4-bit + LoRA. Refuses to start unless C2_CONFIRM=1 (needs user approval first).

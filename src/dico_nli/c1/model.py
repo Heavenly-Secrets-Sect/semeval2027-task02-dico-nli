@@ -40,9 +40,14 @@ class _Base(nn.Module):
         super().__init__()
         self.encoder, self.hidden = encoder, hidden
         self.drop = nn.Dropout(dropout)
+        self.pool = "cls"  # "mean" = masked mean over tokens (used for the e5 encoder, C1b); set by run.build_model
 
     def pooled(self, enc: dict[str, torch.Tensor]) -> torch.Tensor:
-        return self.drop(self.encoder(**enc).last_hidden_state[:, 0])
+        h = self.encoder(**enc).last_hidden_state
+        if self.pool == "mean":
+            m = enc["attention_mask"].unsqueeze(-1).to(h.dtype)
+            return self.drop((h * m).sum(1) / m.sum(1).clamp(min=1))
+        return self.drop(h[:, 0])
 
 
 class PlainClassifier(_Base):

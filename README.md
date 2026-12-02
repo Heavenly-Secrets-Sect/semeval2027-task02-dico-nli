@@ -4,7 +4,7 @@ System for **SemEval-2027 Task 2: DiCo-NLI** (directional-consistent fine-graine
 
 - Task page: https://inigolopezgazpio.net/SemEval-2027-Task-2-DiCo-NLI/
 - Protocol, cycles and runs: see `PROTOCOL.md`, `cycles.md`, `runs.csv`
-- Run on Kaggle: publish a release (pre-release = dry run only); see `kaggle-run.yml` (`STAGE=smoke` now). Stages in `run_kaggle.sh`: `smoke`, `baseline` (CPU baseline), `c1_smoke`, `c1_encoder`, `c2_llm_lora` (prepared, refuses to start without `C2_CONFIRM=1`)
+- Run on Kaggle: publish a release (pre-release = dry run only); see `kaggle-run.yml` (`STAGE=smoke` now). Stages in `run_kaggle.sh`: `smoke`, `baseline` (CPU baseline), `c1_smoke`, `c1_encoder`, `c1b_night` (encoder comparison, plain head, 3 sessions), `c2_llm_lora` (prepared, refuses to start without `C2_CONFIRM=1`)
 
 Task data is not in this repo (public repo, data git-ignored). Clone the organizers' repo into `data/task-repo`:
 `git clone --depth 1 https://github.com/ilopezgazpio/SemEval-2027-Task-X-DiCo-NLI data/task-repo`

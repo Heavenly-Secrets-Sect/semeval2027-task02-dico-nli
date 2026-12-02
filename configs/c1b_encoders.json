@@ -1,0 +1,49 @@
+{
+  "model": "microsoft/mdeberta-v3-base",
+  "lr": 2e-5,
+  "head_lr": 2e-5,
+  "epochs": 4,
+  "batch_units": 16,
+  "max_len": 64,
+  "warmup": 0.1,
+  "weight_decay": 0.01,
+  "folds": 5,
+  "seeds": [42, 123, 2024, 7, 99],
+  "mixed_seeds": [42],
+  "lambdas": [0.0],
+  "lambda_select_track": 1,
+  "kill_A_hardcons_margin": 0.02,
+  "reference_key": "mdeberta",
+  "models": {
+    "mdeberta": {
+      "candidates": ["microsoft/mdeberta-v3-base"],
+      "note": "C1 reference re-run with 5 seeds on the same folds; identical hyperparameters to C1 (lr 2e-5)."
+    },
+    "xlmr_large": {
+      "candidates": ["FacebookAI/xlm-roberta-large", "xlm-roberta-large"],
+      "lr": 1e-5, "head_lr": 1e-5,
+      "note": "560M; lr halved vs base models (large XLM-R is unstable at 2e-5); one untuned setting."
+    },
+    "e5_large": {
+      "candidates": ["intfloat/multilingual-e5-large"],
+      "lr": 1e-5, "head_lr": 1e-5, "pool": "mean",
+      "note": "XLM-R-large architecture, e5 contrastive pre-training; masked mean pooling as in pre-training; no 'query:' prefix."
+    },
+    "labse": {
+      "candidates": ["sentence-transformers/LaBSE", "setu4993/LaBSE"],
+      "note": "Basque-capable multilingual encoder (109 languages incl. eu), BERT-base size; all tracks."
+    },
+    "berteus_eu": {
+      "candidates": ["ixa-ehu/berteus-base-cased"],
+      "tracks": [3],
+      "skip_if_fallback": true,
+      "fallback": "microsoft/mdeberta-v3-base",
+      "note": "BERTeus, Basque-only monolingual BERT-base: Basque track (3) only. If it cannot be loaded the fallback is mDeBERTa, which is already the reference, so the arm is skipped (logged in resolved_model.json)."
+    }
+  },
+  "sessions": {
+    "1": {"models": ["xlmr_large"], "mixed": false},
+    "2": {"models": ["e5_large"], "mixed": false},
+    "3": {"models": ["mdeberta", "labse", "berteus_eu"], "mixed": true}
+  }
+}

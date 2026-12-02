@@ -40,8 +40,17 @@ def arm_name(arm: str, lam: float | None) -> str:
     return "anti" if arm == "anti" else f"plain_l{lam:g}"
 
 
-def list_jobs(arms: list[str], tracks, seeds, mixed_seeds, folds: int, dev_check: bool):
+def list_jobs(arms: list[str], tracks, seeds, mixed_seeds, folds: int, dev_check: bool, order: str = "track"):
     jobs = []
+    if order == "seed":  # seed-major (C1b): a cut session still holds complete seeds; Mixed (track 4) last
+        fl = list(range(folds)) + (["dev"] if dev_check else [])
+        for s in seeds:
+            for t in tracks:
+                if t != 4:
+                    jobs += [(t, s, f, a) for a in arms for f in fl]
+        if 4 in tracks:
+            jobs += [(4, s, f, a) for s in mixed_seeds for a in arms for f in fl]
+        return jobs
     for t in tracks:
         for s in (mixed_seeds if t == 4 else seeds):
             for a in arms:
@@ -71,7 +80,17 @@ def build_model(arm: str, cfg: dict, encoder=None, hidden: int | None = None):
             _BASE[cfg["model"]] = AutoModel.from_pretrained(cfg["model"])
         encoder = copy.deepcopy(_BASE[cfg["model"]])
     hidden = hidden or encoder.config.hidden_size
-    return (AntiClassifier if arm == "anti" else PlainClassifier)(encoder, hidden)
+    if cfg.get("grad_ckpt") and hasattr(encoder, "gradient_checkpointing_enable"):
+        try:
+            encoder.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        except TypeError:
+            encoder.gradient_checkpointing_enable()
+    if cfg.get("freeze_embeddings") and hasattr(encoder, "get_input_embeddings"):
+        for p in encoder.get_input_embeddings().parameters():
+            p.requires_grad_(False)
+    m = (AntiClassifier if arm == "anti" else PlainClassifier)(encoder, hidden)
+    m.pool = cfg.get("pool", "cls")
+    return m
 
 
 def fit_predict(train_rows, test_rows, cfg: dict, arm: str, lam: float, seed: int, device: str,
@@ -87,7 +106,7 @@ def fit_predict(train_rows, test_rows, cfg: dict, arm: str, lam: float, seed: in
     use_fp16 = device.startswith("cuda")
     scaler = torch.amp.GradScaler("cuda", enabled=use_fp16)
     head = [p for n, p in model.named_parameters() if not n.startswith("encoder.")]
-    opt = torch.optim.AdamW([{"params": model.encoder.parameters(), "lr": cfg["lr"]},
+    opt = torch.optim.AdamW([{"params": [p for p in model.encoder.parameters() if p.requires_grad], "lr": cfg["lr"]},
                              {"params": head, "lr": cfg.get("head_lr", cfg["lr"])}], weight_decay=cfg["weight_decay"])
     units = training_units(train_rows)
     bs = cfg["batch_units"]
@@ -142,6 +161,7 @@ def write_oof(path: Path, rows, proba: np.ndarray):
 
 
 def run_jobs(a, cfg: dict, fitter=None) -> int:
+    """`a.order` ("track"|"seed") and `a.deadline` (epoch seconds; stop STARTING jobs that would not finish) are optional (C1b)."""
     torch = _torch()
     device = a.device
     if device == "auto":
@@ -159,7 +179,7 @@ def run_jobs(a, cfg: dict, fitter=None) -> int:
     dev_check = not a.no_dev_check
     if a.smoke:
         a.tracks, seeds, mixed, folds, dev_check = [1], seeds[:1], mixed[:1], 1, False
-    jobs = list_jobs([n for n, _ in arms], a.tracks, seeds, mixed, folds, dev_check)
+    jobs = list_jobs([n for n, _ in arms], a.tracks, seeds, mixed, folds, dev_check, getattr(a, "order", "track"))
     si, sn = (int(x) for x in a.shard.split("/"))
     jobs = jobs[si::sn]
     lam_of = dict(arms)
@@ -167,6 +187,9 @@ def run_jobs(a, cfg: dict, fitter=None) -> int:
     sha, dh, today = git_sha(), data_hash(a.root), datetime.date.today().isoformat()
     cache: dict = {}
     failed = 0
+    deadline = getattr(a, "deadline", None)
+    rate = 0.0  # max observed seconds per training row in this process (for the deadline guard)
+    stopped = False
     try:
         for (t, s, f, name) in jobs:
             jpath, opath = job_paths(a.out, name, t, s, f)
@@ -189,6 +212,11 @@ def run_jobs(a, cfg: dict, fitter=None) -> int:
                     keep = set(sorted(held)[:40])
                     test = [r for r in test if r["pair_id"] in keep]
                 subset = {r["instance_id"] for r in test}
+            assert not ({r["pair_id"] for r in train} & {r["pair_id"] for r in test}), "pair_id leaks across train/test (an instance and its reverse must share a fold)"
+            if deadline and time.time() + 1.3 * rate * len(train) > deadline:
+                print(f"DEADLINE: not starting {name} t{t} s{s} f{f}; stopping with resume-safe partial results", flush=True)
+                stopped = True
+                break
             try:
                 proba = fitter(train, test, cfg, a.arm, lam_of[name] or 0.0, s * 100 + (0 if f == "dev" else f), device,
                                     max_steps=2 if a.smoke else None)
@@ -201,12 +229,15 @@ def run_jobs(a, cfg: dict, fitter=None) -> int:
                 failed += 1
                 continue
             rec = dict(arm=name, track=t, seed=s, fold=f, n=len(test), seconds=round(time.time() - t0, 1), device=device,
-                       commit=sha, scores=sc, smoke=bool(a.smoke), model=cfg["model"])
+                       commit=sha, scores=sc, smoke=bool(a.smoke), model=cfg["model"], **getattr(fitter, "last_info", {}))
+            rate = max(rate, rec["seconds"] / max(1, len(train)))
             jpath.parent.mkdir(parents=True, exist_ok=True)
             tmp = jpath.with_suffix(".tmp"); tmp.write_text(json.dumps(rec)); tmp.replace(jpath)
             print(f"done {name} t{t} s{s} f{f} {sc} {rec['seconds']}s", flush=True)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+    if stopped:
+        (a.out / "STOPPED_AT_DEADLINE.txt").write_text("stopped before finishing all jobs; re-run to resume\n")
     return 1 if failed else 0
 
 
@@ -215,7 +246,7 @@ def load_jobs(out: Path) -> list[dict]:
     return [json.loads(p.read_text()) for p in sorted((out / "jobs").glob("*/t*.json"))]
 
 
-def aggregate(out: Path, cfg: dict, cycle: str = "C1", root: Path | None = None) -> dict:
+def aggregate(out: Path, cfg: dict, cycle: str = "C1", root: Path | None = None, prefix: str = "c1") -> dict:
     recs = load_jobs(out)
     by: dict[tuple, dict] = {}
     for r in recs:
@@ -244,12 +275,12 @@ def aggregate(out: Path, cfg: dict, cycle: str = "C1", root: Path | None = None)
     for (arm, t), d in sorted(by.items()):
         for s, mm in sorted(d["seed_means"].items()):
             for i, m in enumerate(METRICS):
-                rows.append(dict(meta, variant=f"c1_{arm}@track{t}", seed=s, split="cv5_grouped_train+dev", fold="mean", metric=m,
+                rows.append(dict(meta, variant=f"{prefix}_{arm}@track{t}", seed=s, split="cv5_grouped_train+dev", fold="mean", metric=m,
                                  value=round(mm[m], 4), gpu_hours=round(d["seconds"].get(s, 0) / 3600, 4) if i == 0 else 0,
-                                 notes="mDeBERTa-v3-base fp16 lr2e-5 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row"))
+                                 notes=f"{cfg['model']} fp16 lr{cfg['lr']:g} {cfg['epochs']}ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row"))
         for s, mm in sorted(d["dev_means"].items()):
             for m in METRICS:
-                rows.append(dict(meta, variant=f"c1_{arm}@track{t}", seed=s, split="dev_official", fold="", metric=m, value=round(mm[m], 4),
+                rows.append(dict(meta, variant=f"{prefix}_{arm}@track{t}", seed=s, split="dev_official", fold="", metric=m, value=round(mm[m], 4),
                                  gpu_hours=0, notes="train -> official dev"))
     with (out / "runs_rows.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=RUN_FIELDS); w.writeheader()
