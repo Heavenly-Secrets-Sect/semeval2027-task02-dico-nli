@@ -141,7 +141,7 @@ def write_oof(path: Path, rows, proba: np.ndarray):
     tmp.replace(path)
 
 
-def run_jobs(a, cfg: dict) -> int:
+def run_jobs(a, cfg: dict, fitter=None) -> int:
     torch = _torch()
     device = a.device
     if device == "auto":
@@ -149,8 +149,10 @@ def run_jobs(a, cfg: dict) -> int:
     if device == "cpu" and not a.allow_cpu:
         print("no GPU: refusing to run on CPU (use --allow-cpu for the local smoke run only)", file=sys.stderr)
         return 2
+    fitter = fitter or fit_predict
+    label = getattr(a, "arm_label", None)  # set by the C2 driver (single arm, no lambda)
     lams = [float(x) for x in a.lambdas] if a.arm == "plain" else [None]
-    arms = [(arm_name(a.arm, lam), lam) for lam in lams]
+    arms = [(label, 0.0)] if label else [(arm_name(a.arm, lam), lam) for lam in lams]
     seeds = a.seeds or cfg["seeds"]
     mixed = a.mixed_seeds or cfg["mixed_seeds"]
     folds = a.folds or cfg["folds"]
@@ -188,7 +190,7 @@ def run_jobs(a, cfg: dict) -> int:
                     test = [r for r in test if r["pair_id"] in keep]
                 subset = {r["instance_id"] for r in test}
             try:
-                proba = fit_predict(train, test, cfg, a.arm, lam_of[name] or 0.0, s * 100 + (0 if f == "dev" else f), device,
+                proba = fitter(train, test, cfg, a.arm, lam_of[name] or 0.0, s * 100 + (0 if f == "dev" else f), device,
                                     max_steps=2 if a.smoke else None)
                 write_oof(opath, test, proba)
                 from .model import CLASSES
@@ -290,11 +292,9 @@ def select_lambda(out: Path, track: int) -> float:
     return best
 
 
-def main(argv=None) -> int:
+def build_parser(cfg: dict, default_config: Path = DEFAULT_CONFIG):
     pre = argparse.ArgumentParser(add_help=False)
-    pre.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    known, _ = pre.parse_known_args(argv)
-    cfg = json.loads(known.config.read_text())
+    pre.add_argument("--config", type=Path, default=default_config)
     ap = argparse.ArgumentParser(parents=[pre])
     ap.add_argument("--mode", choices=["run", "aggregate", "select-lambda"], default="run")
     ap.add_argument("--arm", choices=["plain", "anti"], default="plain",
@@ -314,7 +314,19 @@ def main(argv=None) -> int:
     ap.add_argument("--smoke", action="store_true", help="2 optimizer steps, track 1, 1 seed, 1 fold, 40 held-out pairs")
     ap.add_argument("--cycle", default="C1")
     ap.add_argument("--runs-csv", type=Path, help="aggregate: also append the rows to this runs.csv")
-    a = ap.parse_args(argv)
+    return ap
+
+
+def load_config(argv, default_config: Path = DEFAULT_CONFIG) -> dict:
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--config", type=Path, default=default_config)
+    known, _ = pre.parse_known_args(argv)
+    return json.loads(known.config.read_text())
+
+
+def main(argv=None) -> int:
+    cfg = load_config(argv)
+    a = build_parser(cfg).parse_args(argv)
     if a.model:
         cfg["model"] = a.model
     if a.mode == "select-lambda":

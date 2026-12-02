@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "quant": "nf4-4bit",
+  "compute_dtype": "float16",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "lora_target": "all-linear",
+  "lr": 2e-4,
+  "epochs": 2,
+  "batch_units": 4,
+  "grad_accum": 8,
+  "max_len": 160,
+  "warmup": 0.05,
+  "weight_decay": 0.0,
+  "folds": 5,
+  "seeds": [42, 123, 2024],
+  "mixed_seeds": [42],
+  "lambdas": [0.0],
+  "lambda_select_track": 1,
+  "kill_A_hardcons_margin": 0.02
+}

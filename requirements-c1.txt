@@ -1,0 +1,8 @@
+# installed inside the Kaggle stages c1_smoke / c1_encoder / c2_llm_lora (torch, numpy, scikit-learn come preinstalled)
+transformers>=4.44,<5
+sentencepiece
+protobuf
+tiktoken
+accelerate
+peft
+bitsandbytes

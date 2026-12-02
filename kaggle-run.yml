@@ -6,3 +6,7 @@ internet: true         # needed to clone the repo, pip and download models/datas
 budget_hours: 2        # raise per stage once the smoke run passes
 setup: ""
 run: "STAGE=smoke bash run_kaggle.sh {session}"
+# Planned run lines (do NOT switch the line above without approval; each needs a release):
+#   run: "STAGE=c1_smoke bash run_kaggle.sh {session}"        # ~0.1 GPU-h, checks fp16 + mDeBERTa on 2xT4
+#   run: "STAGE=c1_encoder bash run_kaggle.sh {session}"      # ~4 GPU-h, set budget_hours accordingly
+#   C2 (prepared, not approved): STAGE=c2_llm_lora C2_CONFIRM=1 bash run_kaggle.sh {session}
