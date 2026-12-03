@@ -4,6 +4,13 @@ c1-encoder-001,7cfe51f,c1,1,1,1,c1_encoder,BI9,done,0,3.10,2026-12-02T06:56Z,202
 c1b-night-001,640016f,c1b,1,1,1,c1b_night,BIN1,done,0,2.07,2026-12-02T17:55Z,2026-12-02T20:25Z,,c1b_night_s1.zip,launched via workflow_dispatch (bot saw no release)
 c1b-night-001,640016f,c1b,1,2,1,c1b_night,BI1,done,0,2.01,2026-12-02T18:00Z,2026-12-02T20:45Z,,c1b_night_s2.zip,launched via workflow_dispatch (bot saw no release)
 c1b-night-001,640016f,c1b,1,3,1,c1b_night,KIRZEA,done,0,3.83,2026-12-02T18:00Z,2026-12-02T22:00Z,,c1b_night_s3.zip,launched via workflow_dispatch (bot saw no release)
-c2-lora-001,ff49520,c2,1,1,1,c2_llm_lora,KIETNT,done,,3.20,2026-12-03T03:38Z,2026-12-03T06:50Z,,c2_llm_lora_s1.zip,
-c2-lora-001,ff49520,c2,1,2,1,c2_llm_lora,BIN4,done,,4.78,2026-12-03T03:38Z,2026-12-03T08:25Z,,c2_llm_lora_s2.zip,
-c2-lora-001,ff49520,c2,1,3,1,c2_llm_lora,BI12,done,,4.12,2026-12-03T03:38Z,2026-12-03T07:45Z,,c2_llm_lora_s3.zip,
+c2-lora-001,ff49520,c2,1,1,1,c2_llm_lora,KIETNT,done,0,3.13,2026-12-03T03:38Z,2026-12-03T06:50Z,,c2_llm_lora_s1.zip,
+c2-lora-001,ff49520,c2,1,2,1,c2_llm_lora,BIN4,done,0,4.70,2026-12-03T03:38Z,2026-12-03T08:25Z,,c2_llm_lora_s2.zip,
+c2-lora-001,ff49520,c2,1,3,1,c2_llm_lora,BI12,done,0,4.05,2026-12-03T03:38Z,2026-12-03T07:45Z,,c2_llm_lora_s3.zip,
+c3-r1,283934c,c3,1,1,2,,KIRZEA,running,,0.14,2026-12-03T15:41Z,,,,
+c3-r1,283934c,c3,1,2,2,,KIETNT,running,,0.14,2026-12-03T15:41Z,,,,
+c3-r1,283934c,c3,1,3,2,,BIN1,running,,0.14,2026-12-03T15:41Z,,,,
+c3-r1,283934c,c3,1,4,1,,ZERNEAS,running,,0.14,2026-12-03T15:41Z,,,,
+c3-r1,283934c,c3,1,5,2,,BIN4,running,,0.14,2026-12-03T15:41Z,,,,
+c3-r1,283934c,c3,1,6,2,,BI12,running,,0.14,2026-12-03T15:41Z,,,,
+c3-r1,283934c,c3,1,7,1,,BI4,running,,0.14,2026-12-03T15:41Z,,,,
