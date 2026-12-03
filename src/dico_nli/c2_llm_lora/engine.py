@@ -15,7 +15,7 @@ import time
 import numpy as np
 
 from ..c1.units import flip, training_units
-from .prompt import CLASSES, LETTERS, SYSTEM, build_user, clip_phrase
+from .prompt import CLASSES, LETTERS, SYSTEM, build_user, chat_messages, clip_phrase, plain_prompt
 
 
 class LoraEngine:
@@ -29,7 +29,9 @@ class LoraEngine:
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
         kw = dict(torch_dtype=torch.float16, device_map={"": 0})
-        if quant == "nf4":
+        # quant: nf4 = quantise on load; prequant = checkpoint already stored in bnb 4-bit (our config overrides its loading
+        # attributes, so compute stays fp16, never bf16 on a T4); fp16 = no bitsandbytes
+        if quant in ("nf4", "prequant"):
             from transformers import BitsAndBytesConfig
             kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16,
                                                            bnb_4bit_use_double_quant=True)
@@ -41,11 +43,42 @@ class LoraEngine:
             p.requires_grad_(False)
         assert self.base.lm_head.weight.dtype in (torch.float16, torch.float32), "lm_head is quantised: cannot read the letter rows"
         self.letter_ids = self._letter_ids()
-        self.prefix = self.tok.apply_chat_template([{"role": "system", "content": SYSTEM}, {"role": "user", "content": "@@PH@@"}],
-                                                   tokenize=False, add_generation_prompt=True)
-        assert "@@PH@@" in self.prefix
+        if cfg.get("slim_head") and not getattr(self.base.config, "tie_word_embeddings", False):
+            self._slim_head()  # keep only the 4 letter rows of lm_head (frees vocab x hidden fp16; needed for 14B on a T4)
+        self.template_mode = "chat"
+        self.set_exemplars([])
         self.model = None  # peft model while an adapter is attached
         self.tokens_seen = 0
+
+    def _slim_head(self):
+        torch = self.torch
+        old = self.base.lm_head
+        w = old.weight[self.letter_ids].detach().clone()
+        new = torch.nn.Linear(w.shape[1], 4, bias=False, device=w.device, dtype=w.dtype)
+        new.weight.data.copy_(w); new.weight.requires_grad_(False)
+        self.base.lm_head = new
+        self.letter_ids = [0, 1, 2, 3]
+        del old
+        gc.collect(); torch.cuda.empty_cache()
+
+    def set_exemplars(self, exemplars: list[tuple[str, str, str]]):
+        """Fixed few-shot exemplars (text1, text2, label) chosen from TRAINING rows; [] = zero-shot / fine-tuning prompt.
+        The prompt prefix is the same for every evaluated instance of a job."""
+        self.prefix = None
+        if getattr(self.tok, "chat_template", None):
+            for merge_system in (False, True):  # some templates (e.g. older Mistral) reject a system turn: merge it into the first user turn
+                try:
+                    pre = self.tok.apply_chat_template(chat_messages(exemplars, merge_system=merge_system), tokenize=False, add_generation_prompt=True)
+                except Exception as e:  # noqa: BLE001
+                    print(f"chat template refused (merge_system={merge_system}): {e!r}", flush=True)
+                    continue
+                if "@@PH@@" in pre:
+                    self.prefix, self.template_mode = pre, "chat_merged" if merge_system else "chat"
+                    break
+        if self.prefix is None:  # base model without a chat template
+            self.prefix, self.template_mode = plain_prompt(exemplars), "plain"
+            print("FALLBACK: no usable chat template; plain-text prompt", flush=True)
+        assert "@@PH@@" in self.prefix
 
     def _letter_ids(self) -> list[int]:
         ids = []
@@ -114,7 +147,7 @@ class LoraEngine:
         mask = enc["attention_mask"]
         pos = (mask.cumsum(-1) - 1).clamp(min=0)  # left padding must not shift positions
         self.tokens_seen += int(mask.numel())
-        inner = self.model.base_model.model  # the CausalLM under the peft wrapper
+        inner = self.model.base_model.model if self.model is not None else self.base  # CausalLM (under peft when an adapter is attached)
         with torch.autocast("cuda", dtype=torch.float16):
             h = inner.model(input_ids=enc["input_ids"], attention_mask=mask, position_ids=pos).last_hidden_state[:, -1]
         w = inner.lm_head.weight[self.letter_ids]
@@ -165,7 +198,7 @@ class LoraEngine:
     def proba(self, rows) -> np.ndarray:
         """Softmax over the four letters, one prompt per row; reads text1/text2 only."""
         torch, out, bs = self.torch, [], self.cfg.get("eval_batch", 16)
-        self.model.eval()
+        (self.model if self.model is not None else self.base).eval()
         with torch.no_grad():
             for i in range(0, len(rows), bs):
                 z = self._logits([(r["text1"], r["text2"]) for r in rows[i:i + bs]])

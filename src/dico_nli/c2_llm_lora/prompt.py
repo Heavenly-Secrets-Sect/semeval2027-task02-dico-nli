@@ -29,3 +29,25 @@ def clip_phrase(tok_encode, text: str, max_tokens: int) -> str:
     if n <= max_tokens:
         return text
     return text[: max(1, int(len(text) * max_tokens / n))]
+
+
+def chat_messages(exemplars: list[tuple[str, str, str]] = (), merge_system: bool = False) -> list[dict]:
+    """System legend, then (optional) fixed few-shot exemplars as user/assistant turns, then the query turn placeholder @@PH@@.
+    Exemplars come from TRAINING rows only and are the same for every evaluated instance (rule 1)."""
+    turns = []
+    for t1, t2, lab in exemplars:
+        turns += [{"role": "user", "content": build_user(t1, t2)}, {"role": "assistant", "content": LETTERS[CLASSES.index(lab)]}]
+    turns.append({"role": "user", "content": "@@PH@@"})
+    if merge_system:
+        turns[0] = dict(turns[0], content=SYSTEM + "\n\n" + turns[0]["content"])
+        return turns
+    return [{"role": "system", "content": SYSTEM}] + turns
+
+
+def plain_prompt(exemplars: list[tuple[str, str, str]] = ()) -> str:
+    """Prompt for a base model without a chat template."""
+    parts = [SYSTEM, ""]
+    for t1, t2, lab in exemplars:
+        parts += [build_user(t1, t2), f"Answer: {LETTERS[CLASSES.index(lab)]}", ""]
+    parts += ["@@PH@@", "Answer:"]
+    return "\n".join(parts)

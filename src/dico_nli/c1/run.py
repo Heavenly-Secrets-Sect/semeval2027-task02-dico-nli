@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import data
+from .. import data, harness
 from ..evalutil import data_hash, git_sha, grouped_folds, merged_reference, ms, score
 from .units import flip, training_units
 
@@ -93,23 +93,36 @@ def build_model(arm: str, cfg: dict, encoder=None, hidden: int | None = None):
     return m
 
 
-def fit_predict(train_rows, test_rows, cfg: dict, arm: str, lam: float, seed: int, device: str,
-                max_steps: int | None = None, tok=None, encoder=None, hidden=None) -> np.ndarray:
-    """Train on `train_rows`, return P(label | instance) for each of `test_rows` (rows are scored independently)."""
+LAST_TRAIN: dict = {}  # training-loss stats of the last train_model call (label-free w.r.t. the evaluated rows)
+
+
+def train_model(train_rows, cfg: dict, arm: str, lam: float, seed: int, device: str, max_steps: int | None = None, tok=None,
+                encoder=None, hidden=None):
+    """Train on `train_rows` (pair links used here only: training units / swap augmentation). Returns (model, tok).
+
+    cfg["swap_aug"] (default True): False = train on the rows exactly as given (no synthetic reverse view, CE on the given order
+    only, 2 x batch_units rows per step so a step sees as many sequences as with swap). cfg["autocast"] (default True): False =
+    full fp32 compute (the master weights are fp32 either way: from_pretrained loads fp32, the optimizer steps fp32 params).
+    """
     torch = _torch()
-    from .model import CLASSES, IDX, unit_loss
+    from .model import IDX, unit_loss
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     if tok is None:
         from transformers import AutoTokenizer
         tok = AutoTokenizer.from_pretrained(cfg["model"])
     model = build_model(arm, cfg, encoder, hidden).to(device)
-    use_fp16 = device.startswith("cuda")
+    use_fp16 = device.startswith("cuda") and cfg.get("autocast", True)
+    swap = cfg.get("swap_aug", True)
     scaler = torch.amp.GradScaler("cuda", enabled=use_fp16)
     head = [p for n, p in model.named_parameters() if not n.startswith("encoder.")]
     opt = torch.optim.AdamW([{"params": [p for p in model.encoder.parameters() if p.requires_grad], "lr": cfg["lr"]},
                              {"params": head, "lr": cfg.get("head_lr", cfg["lr"])}], weight_decay=cfg["weight_decay"])
-    units = training_units(train_rows)
-    bs = cfg["batch_units"]
+    if swap:
+        units, bs = training_units(train_rows), cfg["batch_units"]
+    else:
+        if arm != "plain":
+            raise ValueError("swap_aug=False is defined for the plain head only")
+        units, bs = [(r["text1"], r["text2"], r["label"]) for r in train_rows], 2 * cfg["batch_units"]
     per_epoch = math.ceil(len(units) / bs)
     total = max_steps or cfg["epochs"] * per_epoch
     warm = max(1, int(cfg["warmup"] * total))
@@ -119,33 +132,71 @@ def fit_predict(train_rows, test_rows, cfg: dict, arm: str, lam: float, seed: in
         return {k: v.to(device) for k, v in tok(a, b, padding=True, truncation=True, max_length=cfg["max_len"], return_tensors="pt").items()}
 
     rng = random.Random(seed)
-    model.train(); step = 0
+    model.train(); step = 0; losses = []
     while step < total:
         order = list(range(len(units))); rng.shuffle(order)
         for i in range(0, len(order), bs):
             if step >= total:
                 break
-            batch = [units[j] if rng.random() < 0.5 else flip(units[j]) for j in order[i:i + bs]]  # random orientation
+            if swap:
+                batch = [units[j] if rng.random() < 0.5 else flip(units[j]) for j in order[i:i + bs]]  # random orientation
+            else:
+                batch = [units[j] for j in order[i:i + bs]]
             a, b, y = zip(*batch)
             yt = torch.tensor([IDX[v] for v in y], device=device)
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_fp16):
-                loss, _ = unit_loss(model, enc(list(a) + list(b), list(b) + list(a)), len(batch), yt, lam)
+                if swap:
+                    loss, _ = unit_loss(model, enc(list(a) + list(b), list(b) + list(a)), len(batch), yt, lam)
+                else:
+                    loss = torch.nn.functional.cross_entropy(model.logits(enc(list(a), list(b))).float(), yt)
             scaler.scale(loss).backward()
             scaler.unscale_(opt); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             scaler.step(opt); scaler.update(); sched.step(); opt.zero_grad(set_to_none=True)
+            losses.append(float(loss.detach()))
             step += 1
+    k = max(1, len(losses) // 5)
+    LAST_TRAIN.clear()
+    LAST_TRAIN.update(steps=step, loss_first=round(float(np.mean(losses[:k])), 4) if losses else None,
+                      loss_last=round(float(np.mean(losses[-k:])), 4) if losses else None,
+                      loss_finite=bool(all(math.isfinite(x) for x in losses)), autocast=bool(use_fp16), swap_aug=bool(swap))
+    del opt
     model.eval()
-    q1, q2 = [r["text1"] for r in test_rows], [r["text2"] for r in test_rows]
+    return model, tok
+
+
+def predict_proba(model, tok, rows, cfg: dict, device: str, batch: int = 128) -> np.ndarray:
+    """P(label | instance) for each row, from the row's own text1/text2 only (anti: both orders of the same two phrases)."""
+    torch = _torch()
+    from .model import CLASSES
+    use_fp16 = device.startswith("cuda") and cfg.get("autocast", True)
+    model.eval()
+
+    def enc(a, b):
+        return {k: v.to(device) for k, v in tok(a, b, padding=True, truncation=True, max_length=cfg["max_len"], return_tensors="pt").items()}
+
+    q1, q2 = [r["text1"] for r in rows], [r["text2"] for r in rows]
     out = []
     with torch.no_grad(), torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_fp16):
-        for i in range(0, len(q1), 128):
-            ab = enc(q1[i:i + 128], q2[i:i + 128])
-            ba = enc(q2[i:i + 128], q1[i:i + 128]) if model.reverses_internally else None
+        for i in range(0, len(q1), batch):
+            ab = enc(q1[i:i + batch], q2[i:i + batch])
+            ba = enc(q2[i:i + batch], q1[i:i + batch]) if model.reverses_internally else None
             out.append(torch.softmax(model.logits(ab, ba).float(), -1).cpu().numpy())
-    del model, opt
-    if device.startswith("cuda"):
-        torch.cuda.empty_cache()
     return np.concatenate(out) if out else np.zeros((0, len(CLASSES)))
+
+
+def free(model, device: str) -> None:
+    del model
+    if device.startswith("cuda"):
+        _torch().cuda.empty_cache()
+
+
+def fit_predict(train_rows, test_rows, cfg: dict, arm: str, lam: float, seed: int, device: str,
+                max_steps: int | None = None, tok=None, encoder=None, hidden=None) -> np.ndarray:
+    """Train on `train_rows`, return P(label | instance) for each of `test_rows` (rows are scored independently)."""
+    model, tok = train_model(train_rows, cfg, arm, lam, seed, device, max_steps, tok, encoder, hidden)
+    out = predict_proba(model, tok, test_rows, cfg, device)
+    free(model, device)
+    return out
 
 
 def write_oof(path: Path, rows, proba: np.ndarray):
@@ -178,7 +229,7 @@ def run_jobs(a, cfg: dict, fitter=None) -> int:
     folds = a.folds or cfg["folds"]
     dev_check = not a.no_dev_check
     if a.smoke:
-        a.tracks, seeds, mixed, folds, dev_check = [1], seeds[:1], mixed[:1], 1, False
+        a.tracks, seeds, mixed, folds, dev_check = [a.tracks[0]], seeds[:1], mixed[:1], 1, False  # the step's own first track
     jobs = list_jobs([n for n, _ in arms], a.tracks, seeds, mixed, folds, dev_check, getattr(a, "order", "track"))
     si, sn = (int(x) for x in a.shard.split("/"))
     jobs = jobs[si::sn]
@@ -187,8 +238,9 @@ def run_jobs(a, cfg: dict, fitter=None) -> int:
     sha, dh, today = git_sha(), data_hash(a.root), datetime.date.today().isoformat()
     cache: dict = {}
     failed = 0
-    deadline = getattr(a, "deadline", None)
-    rate = 0.0  # max observed seconds per training row in this process (for the deadline guard)
+    deadline = getattr(a, "deadline", None) or harness.env_hard_stop()
+    # job-start guard: rate = max seconds per training row seen (failed jobs too), prior from the config before the first job
+    budget = harness.Budget(deadline, cfg.get("prior_sec_per_row", 0.0))
     stopped = False
     try:
         for (t, s, f, name) in jobs:
@@ -213,10 +265,12 @@ def run_jobs(a, cfg: dict, fitter=None) -> int:
                     test = [r for r in test if r["pair_id"] in keep]
                 subset = {r["instance_id"] for r in test}
             assert not ({r["pair_id"] for r in train} & {r["pair_id"] for r in test}), "pair_id leaks across train/test (an instance and its reverse must share a fold)"
-            if deadline and time.time() + 1.3 * rate * len(train) > deadline:
-                print(f"DEADLINE: not starting {name} t{t} s{s} f{f}; stopping with resume-safe partial results", flush=True)
+            if not budget.can_start(len(train)):
+                print(f"DEADLINE: not starting {name} t{t} s{s} f{f} (estimate {budget.estimate(len(train)) / 60:.1f} min); "
+                      "stopping with resume-safe partial results", flush=True)
                 stopped = True
                 break
+            budget.heartbeat(f"start {name} t{t} s{s} f{f} n_train={len(train)}")
             try:
                 proba = fitter(train, test, cfg, a.arm, lam_of[name] or 0.0, s * 100 + (0 if f == "dev" else f), device,
                                     max_steps=2 if a.smoke else None)
@@ -227,16 +281,22 @@ def run_jobs(a, cfg: dict, fitter=None) -> int:
             except Exception as e:  # noqa: BLE001  (surface, keep other jobs going, non-zero exit at the end)
                 print(f"FAILED {name} t{t} s{s} f{f}: {e!r}", file=sys.stderr, flush=True)
                 failed += 1
+                budget.record(time.time() - t0, len(train))
+                budget.heartbeat(f"end FAILED {name} t{t} s{s} f{f}")
+                harness.snapshot_from_env()
                 continue
             rec = dict(arm=name, track=t, seed=s, fold=f, n=len(test), seconds=round(time.time() - t0, 1), device=device,
                        commit=sha, scores=sc, smoke=bool(a.smoke), model=cfg["model"], **getattr(fitter, "last_info", {}))
-            rate = max(rate, rec["seconds"] / max(1, len(train)))
+            budget.record(rec["seconds"], len(train))
             jpath.parent.mkdir(parents=True, exist_ok=True)
             tmp = jpath.with_suffix(".tmp"); tmp.write_text(json.dumps(rec)); tmp.replace(jpath)
             print(f"done {name} t{t} s{s} f{f} {sc} {rec['seconds']}s", flush=True)
+            budget.heartbeat(f"end {name} t{t} s{s} f{f} {rec['seconds']}s")
+            harness.snapshot_from_env()
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     if stopped:
+        a.out.mkdir(parents=True, exist_ok=True)
         (a.out / "STOPPED_AT_DEADLINE.txt").write_text("stopped before finishing all jobs; re-run to resume\n")
     return 1 if failed else 0
 

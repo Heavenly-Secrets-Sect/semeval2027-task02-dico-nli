@@ -52,22 +52,27 @@ SemEval-2027 Task 2 DiCo-NLI (https://inigolopezgazpio.net/SemEval-2027-Task-2-D
 |---|---|---|---|
 | 1 | Constant majority / constant EQUIVALENCE (trivial) | DONE | C0 (EN wF1 .110; Soft 1.0 for EQUIVALENCE) |
 | 2 | TF-IDF + LR, text only (classical floor) | DONE | C0, 3 seeds: .611 / .638 (EN .623/.649) |
-| 3 | Qwen2.5-7B zero-shot prompt (LLM, no training), official dev only | TODO c3-r1 (optional, owner decides) | n/a |
+| 3 | Qwen2.5-7B zero-shot prompt (LLM, no training), grouped CV + official dev, all tracks | BUILT c3-r1 session 3 (`qwen7b_zs`) | pending |
+| 3b | Qwen2.5-7B 4-shot prompt (fixed exemplars from the training part), CV + dev, EN/ES/EU 3 seeds, Mixed seed 42 | BUILT c3-r1 session 3 (`qwen7b_fs4`) | pending |
 | 4 | mDeBERTa-v3-base, plain head, swap aug (encoder) | DONE | C1b, 5 seeds: .744 / .709; dev EN .782/.754, ES .739/.702, EU .729/.684; Mixed 1 seed .759/.772 |
 | 5 | Best other encoder, multilingual-e5-large (encoder) | DONE | C1b, 5 seeds: .717 / .668 (the full list goes to Table 2) |
 | 6 | Qwen2.5-7B QLoRA classifier (LoRA-LLM), EN/ES/EU | DONE c2-lora-001 (= c2-r1), 3 seeds; gate FAILED (parked) | .758 / .688 (EN .821/.763, ES .803/.740, EU .650/.562); dev EN .832/.781, ES .806/.739, EU .638/.566; 7B nf4 in all sessions, 22.6 GPU-h |
-| 7 | mDeBERTa + Qwen probability average (cross-paradigm ensemble) | TODO, offline, 0 GPU-h after C2 | only if row 6 is within 1 SD of row 4 or better |
-| 8 | mDeBERTa `anti` head (rule-1 GRAY ZONE; "not submitted" unless allowed) | DONE (3 seeds, C1); 5 seeds TODO c3-r1 | .770 / .786 (EN .805/.824, ES .778/.796, EU .727/.739) |
+| 6b | Basque-adapted LLM QLoRA (Latxa-Llama-3.1-8B-Instruct; fallback Latxa 7B / Qwen-7B 3 ep), EU only, 3 seeds | BUILT c3-r1 session 4 (`latxa8b_lora`) | pending |
+| 6c | Second LLM family QLoRA (Mistral-7B-Instruct-v0.3; fallback Llama-3.1-8B gated / Granite-3.1-8B), EN + ES, 3 seeds | BUILT c3-r1 sessions 5-6 (`mistral7b_lora`) | pending |
+| 6d | Qwen2.5-14B QLoRA, EN, 1 seed (scale/feasibility; skipped gracefully if it does not fit) | BUILT c3-r1 session 7 (`qwen14b_lora`) | pending |
+| 7 | mDeBERTa + Qwen probability average (cross-paradigm ensemble), EXPLORATORY / POST-HOC | DONE offline 2026-12-03 (`ens_qwen7b_mdeberta_avg`, 3 seeds, 0 GPU-h) | CV .782±.003 / .748±.005 (EN .826/.800, ES .801/.770, EU .719/.674); dev .788/.751 |
+| 7b | Per-language hybrid (LLM for EN/ES, mDeBERTa for EU; rule fixed on CV OOF before dev), EXPLORATORY / POST-HOC | DONE offline 2026-12-03 (`hybrid_lang_cv`) | CV .777 / .722; dev .792 / .737 |
+| 8 | mDeBERTa `anti` head (rule-1 GRAY ZONE; "not submitted" unless allowed) | DONE (3 seeds, C1); seeds 7/99 BUILT c3-r1 session 1 | .770 / .786 (EN .805/.824, ES .778/.796, EU .727/.739) |
 | 9 | Submitted system: 5-seed probability average of the best admissible arm, refit on train+dev, official test | TODO c4-r1 (after 10 Jan) | — |
 | ref | Organizer pilot DeBERTa-v3-base (EN, different data) | cited | .75 wF1 / .79 Hard, not comparable |
 
-**Counts:** DONE 5 (rows 1, 2, 4, 5, 6), DONE-partial 1 (row 8), TODO 3 (rows 3, 7, 9). Row 6 result (2026-12-03): the C2 gate failed (wF1 +.014 > 1 SD, HardCons -.020), so H1b holds on the pre-registered mean; per track the LLM wins EN/ES and loses EU by a wide margin (RQ3). c2-r2 is skipped. Mixed is filled by mDeBERTa (and `anti`) only; the LLM is "—" for Mixed (cost), with a footnote.
+**Counts:** DONE 5 (rows 1, 2, 4, 5, 6) + 2 offline exploratory (7, 7b), DONE-partial 1 (row 8), BUILT for c3-r1 6 (3, 3b, 6b, 6c, 6d, 8 seeds 7/99), TODO 1 (row 9). Row 6 result (2026-12-03): the C2 gate failed (wF1 +.014 > 1 SD, HardCons -.020), so H1b holds on the pre-registered mean; per track the LLM wins EN/ES and loses EU by a wide margin (RQ3). c2-r2 is skipped. Mixed is filled by mDeBERTa (and `anti`) only; the LLM is "—" for Mixed (cost), with a footnote.
 
 ## 6. Ablation / analysis tables and figures
 | ID | Content | RQ | Status |
 |---|---|---|---|
-| T2 Encoder and cost table | mDeBERTa, e5-large, LaBSE, XLM-R-large, BERTeus (EU) and Qwen-LoRA. Columns: EN/ES/EU wF1/Hard, paired dev Δ vs mDeBERTa with 95% CI, params (total/trainable), GPU-h per fold job. XLM-R-large footnote: "fp16 optimisation failure (39/90 jobs wF1 < .5), not a capacity result" | RQ1, RQ3 | DONE C1b (dev CIs in cycles.md); LLM row RUNNING |
-| T3 Consistency ladder | (a) plain without swap aug; (b) + swap aug (= row 4); (c) + KL λ 0.1/0.5/1 (EN); (d) `anti` (architecture); (e) forbidden reference: test-time joint decode over the pair using OOF probabilities (analysis only, labelled as violating rule 1) | RQ2 | (b), (c) DONE C1; (d) DONE 3 seeds, 5 seeds TODO c3-r1; (a) `plain_noswap` TODO c3-r1; (e) TODO offline 0 GPU-h (`analysis.decode` on mDeBERTa OOF) |
+| T2 Encoder and cost table | mDeBERTa, e5-large, LaBSE, XLM-R-large, BERTeus (EU) and Qwen-LoRA. Columns: EN/ES/EU wF1/Hard, paired dev Δ vs mDeBERTa with 95% CI, params (total/trainable), GPU-h per fold job. XLM-R-large footnote: "fp16 optimisation failure (39/90 jobs wF1 < .5), not a capacity result" | RQ1, RQ3 | DONE C1b (dev CIs in cycles.md); LLM row DONE C2; xlm-r-large retune (`xlmr_large_lr5e-6_wu0.2`, lr 5e-6, warmup .2, training-loss fp32 retry) BUILT c3-r1 session 2; Latxa / Mistral / Qwen-14B rows BUILT c3-r1 sessions 4-7 |
+| T3 Consistency ladder | (a) plain without swap aug; (b) + swap aug (= row 4); (c) + KL λ 0.1/0.5/1 (EN); (d) `anti` (architecture); (e) forbidden reference: test-time joint decode over the pair using OOF probabilities (analysis only, labelled as violating rule 1) | RQ2 | (b), (c) DONE C1; (d) DONE 3 seeds, seeds 7/99 BUILT c3-r1; (a) `plain_noswap` BUILT c3-r1 session 1; (e) TODO offline 0 GPU-h (`analysis.decode` on mDeBERTa OOF) |
 | T4 Error decomposition | For plain, `anti` and LLM: HardCons failures split into both-wrong / direction not mirrored / EQUIVALENCE↔entailment / reversible↔NEGATIVE_OTHER, plus per-label F1 and a confusion matrix (appendix) | RQ2 | TODO offline 0 GPU-h from OOF (needs the C2 OOF for the LLM column) |
 | T5 Layout shortcut (half table or a paragraph) | TF-IDF text-only vs + layout rule: CV wF1 .623 → .781 (EN). Shows that file structure, not text, carries most of the NEGATIVE_OTHER signal; this is why rule 1 matters | RQ2 context | DONE C0 |
 | F1 Per-language bars | wF1 and HardCons per track per paradigm (rows 2, 4, 6, 8) | RQ3 | DONE except LLM (RUNNING) |
@@ -100,7 +105,7 @@ Tags follow the hub convention `c<n>-r<N>`; `c2-lora-001` is mapped to c2-r1.
    - the T4 decomposition;
    - row 7 ensemble, only if row 6 passes or is within 1 SD;
    - the dev-phase submission ZIP (section 7).
-3. **c3-r0 smoke + c3-r1 (2 sessions, about 4.5 GPU-h total, about 3 h wall).**
+3. **c3-r0 smoke + c3-r1 — SUPERSEDED (2026-12-03) by the big C3 round: 7 sessions, about 47 GPU-h central (cycles.md C3, configs/c3_round.json). The plan below is kept for the record; `qwen_zeroshot` became `qwen7b_zs` + `qwen7b_fs4` on CV and dev, and the dry run is `final_dry`.**
    - Preconditions: owner approves the budget; the arms use existing code plus a `c3_final` stage.
    - s1 arm `anti`:
      - adds seeds 7/99 for EN/ES/EU (2 seeds × 3 tracks × 6 jobs = 36 jobs at about 4 min ≈ 2.4 GPU-h);

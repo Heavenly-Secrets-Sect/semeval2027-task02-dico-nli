@@ -1,10 +1,11 @@
 # Run manifest for the message-talisman Kaggle bot (see message-talisman/docs/kaggle-ci).
 notebook: dico-nli-ci        # dedicated CI slug; never reuse a hand-run notebook
-sessions: 3            # C2 per-track sessions: 1 EN | 2 ES | 3 EU (3 seeds x (5 CV folds + official dev) each, 2 GPU workers per session)
+sessions: 7            # C3 (cycles.md C3, configs/c3_round.json): 1 anti s7/99 + plain_noswap + final_dry | 2 xlm-r-large retune | 3 Qwen-7B zero-/4-shot | 4 Latxa EU | 5 Mistral-7B EN | 6 Mistral-7B ES | 7 Qwen-14B EN
 accelerator: gpu       # 2 x Tesla T4
-internet: true         # needed to clone the repo, pip and download models/datasets (Qwen2.5-7B-Instruct ~15 GB, ungated)
-budget_hours: 10       # c2_llm_lora; resume-safe, stops starting jobs 0.75 h before the budget, a cut session still leaves a zip
-est_hours: 5           # per session wall: the checker expects 250-400 tok/s (not 700) for 7B nf4 + grad ckpt on a T4, so about 4.7 h wall (8.6 GPU-h) is the central case; see cycles.md C2
+internet: true         # clone the repo, pip, download models (Qwen2.5-7B 15 GB, Latxa-8B 16 GB, Mistral-7B 14.5 GB, Qwen2.5-14B 30 GB)
+budget_hours: 9        # hard limit 9.5 h; run_kaggle.sh: HARD_STOP = start + 7.75 h, partial zip after every job, timeout at HARD_STOP + 30 min
+est_hours: 4.5         # per-session wall, central: s1 1.8 | s2 4.0 | s3 3.8 | s4 4.8 (6.3 if the Qwen 3-epoch fallback is used) | s5 3.8 | s6 6.0 | s7 3.0
+secrets: ["HF_TOKEN"]  # only the gated Llama-3.1-8B fallback (sessions 5-6) needs it; unset after the smoke gates, never printed
 setup: ""
-run: "STAGE=c2_llm_lora C2_CONFIRM=1 bash run_kaggle.sh {session}"   # C2_CONFIRM=1: the user APPROVED c2_llm_lora on 2026-12-03 (guard in run_kaggle.sh kept)
-# Earlier stages (already run): STAGE=c1_smoke, STAGE=c1_encoder (C1), STAGE=c1b_night (C1b).
+run: "STAGE=c3_round bash run_kaggle.sh {session}"   # smoke round c3-r0: "STAGE=c3_round C3_SMOKE_ONLY=1 bash run_kaggle.sh {session}"
+# Earlier stages (already run): STAGE=c1_smoke, c1_encoder (C1), c1b_night (C1b), c2_llm_lora C2_CONFIRM=1 (C2).

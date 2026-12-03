@@ -1,0 +1,79 @@
+{
+  "_doc": "C3 round (tag c3-r1; smoke c3-r0). Session k runs its steps in order; each step has a smoke gate that fails fast. Arm ids are immutable. prior_sec_per_row = measured seconds per training row (LLM/encoder) or per evaluated row (icl) from C1/C1b/C2 job jsons; the job-start guard multiplies by 1.3. See cycles.md C3.",
+  "seeds": [42, 123, 2024],
+  "sessions": {
+    "1": {"name": "anti seeds 7/99 + plain_noswap + test-pipeline dry run", "steps": ["anti_s7s99", "plain_noswap", "final_dry"], "est_gpu_h": 2.6},
+    "2": {"name": "xlm-r-large retune", "steps": ["xlmr_retune"], "est_gpu_h": 7.0},
+    "3": {"name": "Qwen2.5-7B prompted zero-shot and 4-shot", "steps": ["icl_zs", "icl_fs4"], "est_gpu_h": 6.5},
+    "4": {"name": "Basque LLM QLoRA (EU)", "steps": ["eu_llm"], "est_gpu_h": 8.5},
+    "5": {"name": "second LLM family QLoRA (EN)", "steps": ["fam2_en"], "est_gpu_h": 6.5},
+    "6": {"name": "second LLM family QLoRA (ES)", "steps": ["fam2_es"], "est_gpu_h": 11.0},
+    "7": {"name": "Qwen2.5-14B QLoRA (EN, 1 seed, feasibility)", "steps": ["qwen14b_en"], "est_gpu_h": 5.0}
+  },
+  "steps": {
+    "anti_s7s99": {
+      "kind": "enc", "arm": "anti", "arm_id": "anti", "prefix": "c1", "tracks": [1, 2, 3], "seeds": [7, 99],
+      "prior_sec_per_row": 0.032,
+      "note": "RULE-1 GRAY ZONE (internal reversal); CV/dev analysis only. Same config as C1 anti; seeds 7/99 complete 5 seeds with C1's 42/123/2024 (identical folds)."
+    },
+    "plain_noswap": {
+      "kind": "enc", "arm": "plain", "arm_id": "plain_noswap", "tracks": [1, 2, 3],
+      "overrides": {"swap_aug": false}, "prior_sec_per_row": 0.032,
+      "note": "T3(a): mDeBERTa plain head trained on the rows as given (no synthetic reverse view, no swap augmentation)."
+    },
+    "final_dry": {
+      "kind": "final_dry", "tracks": [1, 2, 3, 4], "seed": 42, "prior_sec_per_row": 0.035,
+      "note": "Test-pipeline dry run: train -> dev with dev stripped of pair_id/label, opaque ids, shuffled rows, one instance per forward (batch 1). Must match the batched prediction of the same model."
+    },
+    "xlmr_retune": {
+      "kind": "enc", "arm": "plain", "arm_id": "xlmr_large_lr5e-6_wu0.2", "tracks": [1, 2, 3, 4], "mixed_seeds": [42, 123, 2024],
+      "overrides": {"model": "FacebookAI/xlm-roberta-large", "lr": 5e-6, "head_lr": 5e-6, "warmup": 0.2},
+      "guard": "train_loss", "prior_sec_per_row": 0.052,
+      "note": "C1b xlmr_large (lr 1e-5, warmup 0.1) collapsed in 39/90 jobs. fp32 master weights (asserted); fp16 autocast compute; a job whose TRAINING loss does not fall (last 20% > 0.8 x first 20%) or goes non-finite is retrained once in full fp32 compute (rule-1 safe: training loss only)."
+    },
+    "icl_zs": {
+      "kind": "icl", "arm_id": "qwen7b_zs", "k": 0, "tracks": [1, 2, 3, 4], "model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4",
+      "chunk": 1000, "prior_sec_per_row": 0.15,
+      "note": "No training. One prediction per train+dev instance (deterministic), scored on every seed's grouped folds and on official dev."
+    },
+    "icl_fs4": {
+      "kind": "icl", "arm_id": "qwen7b_fs4", "k": 4, "tracks": [1, 2, 3, 4], "mixed_seeds": [42], "model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4",
+      "prior_sec_per_row": 0.30,
+      "note": "4 fixed exemplars (one per label) drawn from the TRAINING part of each job with rng(seed*100+fold); the same prefix for every evaluated instance."
+    },
+    "eu_llm": {
+      "kind": "llm", "tracks": [3],
+      "candidates": [
+        {"arm_id": "latxa8b_lora", "model": "HiTZ/Latxa-Llama-3.1-8B-Instruct", "quant": "nf4", "prior_sec_per_row": 0.60},
+        {"arm_id": "latxa7b_lora", "model": "HiTZ/latxa-7b-v1.2", "quant": "nf4", "prior_sec_per_row": 0.60},
+        {"arm_id": "qwen7b_lora_eu3ep", "model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4", "overrides": {"epochs": 3}, "prior_sec_per_row": 0.78}
+      ],
+      "note": "Latxa 3.1 8B Instruct and Latxa 7B v1.2 are ungated on the Hub (checked 2026-12-03). Fallback = C2's Qwen2.5-7B with a longer (3 epoch) EU schedule."
+    },
+    "fam2_en": {
+      "kind": "llm", "tracks": [1],
+      "candidates": [
+        {"arm_id": "mistral7b_lora", "model": "mistralai/Mistral-7B-Instruct-v0.3", "quant": "nf4", "prior_sec_per_row": 0.45},
+        {"arm_id": "llama31_8b_lora", "model": "meta-llama/Llama-3.1-8B-Instruct", "quant": "nf4", "gated": true, "prior_sec_per_row": 0.45},
+        {"arm_id": "granite31_8b_lora", "model": "ibm-granite/granite-3.1-8b-instruct", "quant": "nf4", "prior_sec_per_row": 0.45}
+      ],
+      "note": "Mistral-7B-Instruct-v0.3 is ungated (checked 2026-12-03); Llama-3.1-8B-Instruct is gated (manual) and needs HF_TOKEN with an accepted licence."
+    },
+    "fam2_es": {
+      "kind": "llm", "tracks": [2],
+      "candidates": [
+        {"arm_id": "mistral7b_lora", "model": "mistralai/Mistral-7B-Instruct-v0.3", "quant": "nf4", "prior_sec_per_row": 0.70},
+        {"arm_id": "llama31_8b_lora", "model": "meta-llama/Llama-3.1-8B-Instruct", "quant": "nf4", "gated": true, "prior_sec_per_row": 0.70},
+        {"arm_id": "granite31_8b_lora", "model": "ibm-granite/granite-3.1-8b-instruct", "quant": "nf4", "prior_sec_per_row": 0.70}
+      ]
+    },
+    "qwen14b_en": {
+      "kind": "llm", "tracks": [1], "seeds": [42], "skip_ok": true, "fit_check": true,
+      "candidates": [
+        {"arm_id": "qwen14b_lora", "model": "Qwen/Qwen2.5-14B-Instruct", "quant": "nf4", "overrides": {"micro_batch": 4, "slim_head": true}, "prior_sec_per_row": 0.85},
+        {"arm_id": "qwen14b_lora_prequant", "model": "unsloth/Qwen2.5-14B-Instruct-bnb-4bit", "quant": "prequant", "overrides": {"micro_batch": 4, "slim_head": true}, "prior_sec_per_row": 0.85}
+      ],
+      "note": "Feasibility/scale row. 14B nf4 body ~7 GB + fp16 embeddings 1.6 GB (lm_head slimmed to the 4 letter rows) + LoRA ~1.1 GB. Skipped (exit 0, SKIPPED.txt) if no candidate passes the smoke gate or the projected time does not fit before HARD_STOP."
+    }
+  }
+}
