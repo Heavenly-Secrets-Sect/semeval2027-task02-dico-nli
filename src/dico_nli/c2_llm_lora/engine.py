@@ -85,6 +85,9 @@ class LoraEngine:
 
     def _reload(self):
         saved = self.cfg
+        self.model = None  # drop every reference to the old base first, else the 7B model sits on the GPU twice
+        self.base = None
+        self._empty()
         self.__init__(saved)
 
     def recover(self):  # after an OOM: drop the half-trained adapter and cached blocks

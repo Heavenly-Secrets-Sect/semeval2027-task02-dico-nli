@@ -4,7 +4,7 @@ sessions: 3            # C2 per-track sessions: 1 EN | 2 ES | 3 EU (3 seeds x (5
 accelerator: gpu       # 2 x Tesla T4
 internet: true         # needed to clone the repo, pip and download models/datasets (Qwen2.5-7B-Instruct ~15 GB, ungated)
 budget_hours: 10       # c2_llm_lora; resume-safe, stops starting jobs 0.75 h before the budget, a cut session still leaves a zip
-est_hours: 3           # per session wall: ~2.6 h at 700 train tok/s (range 2 h to 4.7 h; 4.4 GPU-h typical, 8.6 pessimistic), see cycles.md C2
+est_hours: 5           # per session wall: the checker expects 250-400 tok/s (not 700) for 7B nf4 + grad ckpt on a T4, so about 4.7 h wall (8.6 GPU-h) is the central case; see cycles.md C2
 setup: ""
 run: "STAGE=c2_llm_lora C2_CONFIRM=1 bash run_kaggle.sh {session}"   # C2_CONFIRM=1: the user APPROVED c2_llm_lora on 2026-12-03 (guard in run_kaggle.sh kept)
 # Earlier stages (already run): STAGE=c1_smoke, STAGE=c1_encoder (C1), STAGE=c1b_night (C1b).

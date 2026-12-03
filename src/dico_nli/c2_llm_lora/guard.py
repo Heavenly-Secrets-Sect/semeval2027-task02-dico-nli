@@ -72,9 +72,11 @@ class Guarded:
             except Exception as e:  # noqa: BLE001
                 if not is_oom(e) or self.mb_level >= self.max_mb:
                     raise
-                self.mb_level += 1
-                print(f"OOM: retrying with micro-batch {max(1, cfg['micro_batch'] >> self.mb_level)}", file=sys.stderr, flush=True)
-                self.engine.recover()
+            # recover OUTSIDE the except block: inside it the traceback still references the activations and the
+            # optimizer, so empty_cache would free nothing and the retry would OOM again
+            self.mb_level += 1
+            print(f"OOM: retrying with micro-batch {max(1, cfg['micro_batch'] >> self.mb_level)}", file=sys.stderr, flush=True)
+            self.engine.recover()
 
     def __call__(self, train, test, cfg, arm, lam, seed, device, max_steps=None):
         if self.engine is None:
