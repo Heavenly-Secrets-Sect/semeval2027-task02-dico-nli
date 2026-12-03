@@ -55,13 +55,13 @@ SemEval-2027 Task 2 DiCo-NLI (https://inigolopezgazpio.net/SemEval-2027-Task-2-D
 | 3 | Qwen2.5-7B zero-shot prompt (LLM, no training), official dev only | TODO c3-r1 (optional, owner decides) | n/a |
 | 4 | mDeBERTa-v3-base, plain head, swap aug (encoder) | DONE | C1b, 5 seeds: .744 / .709; dev EN .782/.754, ES .739/.702, EU .729/.684; Mixed 1 seed .759/.772 |
 | 5 | Best other encoder, multilingual-e5-large (encoder) | DONE | C1b, 5 seeds: .717 / .668 (the full list goes to Table 2) |
-| 6 | Qwen2.5-7B QLoRA classifier (LoRA-LLM), EN/ES/EU | RUNNING c2-lora-001 (= c2-r1) | 3 seeds; gate: > .750 / .720 |
+| 6 | Qwen2.5-7B QLoRA classifier (LoRA-LLM), EN/ES/EU | DONE c2-lora-001 (= c2-r1), 3 seeds; gate FAILED (parked) | .758 / .688 (EN .821/.763, ES .803/.740, EU .650/.562); dev EN .832/.781, ES .806/.739, EU .638/.566; 7B nf4 in all sessions, 22.6 GPU-h |
 | 7 | mDeBERTa + Qwen probability average (cross-paradigm ensemble) | TODO, offline, 0 GPU-h after C2 | only if row 6 is within 1 SD of row 4 or better |
 | 8 | mDeBERTa `anti` head (rule-1 GRAY ZONE; "not submitted" unless allowed) | DONE (3 seeds, C1); 5 seeds TODO c3-r1 | .770 / .786 (EN .805/.824, ES .778/.796, EU .727/.739) |
 | 9 | Submitted system: 5-seed probability average of the best admissible arm, refit on train+dev, official test | TODO c4-r1 (after 10 Jan) | — |
 | ref | Organizer pilot DeBERTa-v3-base (EN, different data) | cited | .75 wF1 / .79 Hard, not comparable |
 
-**Counts:** DONE 4 (rows 1, 2, 4, 5), DONE-partial 1 (row 8), RUNNING 1 (row 6), TODO 3 (rows 3, 7, 9). Mixed is filled by mDeBERTa (and `anti`) only; the LLM is "—" for Mixed (cost), with a footnote.
+**Counts:** DONE 5 (rows 1, 2, 4, 5, 6), DONE-partial 1 (row 8), TODO 3 (rows 3, 7, 9). Row 6 result (2026-12-03): the C2 gate failed (wF1 +.014 > 1 SD, HardCons -.020), so H1b holds on the pre-registered mean; per track the LLM wins EN/ES and loses EU by a wide margin (RQ3). c2-r2 is skipped. Mixed is filled by mDeBERTa (and `anti`) only; the LLM is "—" for Mixed (cost), with a footnote.
 
 ## 6. Ablation / analysis tables and figures
 | ID | Content | RQ | Status |
