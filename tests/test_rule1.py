@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1] / "src"
-SUBMISSION_PKGS = ["c1", "c1b", "c2_llm_lora.py"]
+SUBMISSION_PKGS = ["c1", "c1b", "c2_llm_lora"]
 SUBMISSION_FILES = [SRC / "dico_nli" / "data.py", SRC / "dico_nli" / "evalutil.py", SRC / "dico_nli" / "models.py"]
 
 
@@ -45,7 +45,7 @@ class Rule1(unittest.TestCase):
             self.assertNotIn("struct=True", text, f)
 
     def test_dynamic_import_pulls_no_analysis_module(self):
-        code = ("import sys; import dico_nli.data, dico_nli.evalutil, dico_nli.models, dico_nli.c1.units, dico_nli.c1.model, dico_nli.c1.run, dico_nli.c1b.run, dico_nli.c1b.models, dico_nli.c1b.check_smoke;"
+        code = ("import sys; import dico_nli.data, dico_nli.evalutil, dico_nli.models, dico_nli.c1.units, dico_nli.c1.model, dico_nli.c1.run, dico_nli.c1b.run, dico_nli.c1b.models, dico_nli.c1b.check_smoke, dico_nli.c2_llm_lora.run, dico_nli.c2_llm_lora.guard, dico_nli.c2_llm_lora.prompt, dico_nli.c2_llm_lora.plan, dico_nli.c2_llm_lora.engine;"
                 "bad=[m for m in sys.modules if m.startswith('dico_nli.analysis')]; assert not bad, bad")
         r = subprocess.run([sys.executable, "-c", code], env={"PYTHONPATH": str(SRC), "PATH": "/usr/bin:/bin"}, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -64,6 +64,41 @@ class Rule1(unittest.TestCase):
         self.assertTrue({"text1", "text2"} <= keys)
         for bad in ("pair_id", "instance_id", "reverse_pair_id", "id"):
             self.assertNotIn(bad, keys)
+
+    def test_c2_files_are_covered(self):
+        names = {f.name for f in submission_files() if f.parent.name == "c2_llm_lora"}
+        self.assertTrue({"run.py", "engine.py", "guard.py", "prompt.py", "plan.py"} <= names, names)
+
+    def test_c2_predict_path_reads_only_the_two_phrases(self):
+        """LoraEngine.proba/_logits/_encode and build_user: no id-like key, no pair_id; only text1/text2 (+ labels never read at predict time)."""
+        base = SRC / "dico_nli" / "c2_llm_lora"
+        tree = ast.parse((base / "engine.py").read_text())
+        fns = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+        keys = set()
+        for name in ("proba", "_logits", "_encode"):
+            keys |= {n.value for n in ast.walk(fns[name]) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+        self.assertIn("text1", keys)
+        self.assertIn("text2", keys)
+        for bad in ("pair_id", "instance_id", "reverse_pair_id", "id", "label"):
+            self.assertNotIn(bad, keys)
+        attrs = {n.attr for name in ("proba", "_logits", "_encode") for n in ast.walk(fns[name]) if isinstance(n, ast.Attribute)}
+        self.assertFalse({"pair_id", "instance_id"} & attrs)
+        ptree = ast.parse((base / "prompt.py").read_text())
+        bu = next(n for n in ast.walk(ptree) if isinstance(n, ast.FunctionDef) and n.name == "build_user")
+        self.assertEqual([a.arg for a in bu.args.args], ["t1", "t2", "l1", "l2", "with_lang"])
+
+    def test_c2_retry_decision_uses_heldout_training_split_only(self):
+        """guard.Guarded must call verdict() on val_rows (training holdout) and must not feed test predictions into it."""
+        src = (SRC / "dico_nli" / "c2_llm_lora" / "guard.py").read_text()
+        self.assertIn("verdict(self.engine.proba(val_rows)", src)
+        call = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef) and n.name == "__call__")
+        lines = [n.lineno for n in ast.walk(call) if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "proba"]
+        test_line = max(lines)  # the last proba() call is on `test`, after the retry loop
+        self.assertTrue(all(n.lineno < test_line for n in ast.walk(call) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "verdict"))
+
+    def test_c2_refuses_anti_arm(self):
+        from dico_nli.c2_llm_lora import run as r
+        self.assertEqual(r.main(["--arm", "anti", "--mode", "aggregate"]), 2)
 
     def test_c1b_analysis_not_imported_by_submission_code(self):
         for f in submission_files():

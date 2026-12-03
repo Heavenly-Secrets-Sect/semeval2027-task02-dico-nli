@@ -1,10 +1,10 @@
 # Run manifest for the message-talisman Kaggle bot (see message-talisman/docs/kaggle-ci).
 notebook: dico-nli-ci        # dedicated CI slug; never reuse a hand-run notebook
-sessions: 3            # 1 xlmr_large | 2 e5_large | 3 mdeberta ref (5 seeds) + labse + berteus_eu + Mixed
+sessions: 3            # C2 per-track sessions: 1 EN | 2 ES | 3 EU (3 seeds x (5 CV folds + official dev) each, 2 GPU workers per session)
 accelerator: gpu       # 2 x Tesla T4
-internet: true         # needed to clone the repo, pip and download models/datasets
-budget_hours: 10       # c1b_night; resume-safe, stops starting jobs 0.75 h before the budget, a cut session still leaves a zip
-est_hours: 7           # s1 ~5.5 h, s2 ~5.5 h, s3 ~3 h wall on 2xT4 (see cycles.md C1b); large-model job time is an extrapolation
+internet: true         # needed to clone the repo, pip and download models/datasets (Qwen2.5-7B-Instruct ~15 GB, ungated)
+budget_hours: 10       # c2_llm_lora; resume-safe, stops starting jobs 0.75 h before the budget, a cut session still leaves a zip
+est_hours: 3           # per session wall: ~2.6 h at 700 train tok/s (range 2 h to 4.7 h; 4.4 GPU-h typical, 8.6 pessimistic), see cycles.md C2
 setup: ""
-run: "STAGE=c1b_night bash run_kaggle.sh {session}"
-# Earlier stages: STAGE=c1_smoke, STAGE=c1_encoder (C1, done). C2 (prepared, not approved): STAGE=c2_llm_lora C2_CONFIRM=1 bash run_kaggle.sh {session}
+run: "STAGE=c2_llm_lora C2_CONFIRM=1 bash run_kaggle.sh {session}"   # C2_CONFIRM=1: the user APPROVED c2_llm_lora on 2026-12-03 (guard in run_kaggle.sh kept)
+# Earlier stages (already run): STAGE=c1_smoke, STAGE=c1_encoder (C1), STAGE=c1b_night (C1b).

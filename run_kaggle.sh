@@ -124,12 +124,38 @@ case "$STAGE" in
     if [ $RC -ne 0 ]; then finish _PARTIAL; echo "c1b_night: failed jobs, partial results zipped" >&2; exit 6; fi
     ;;
   c2_llm_lora)
-    # PREPARED, NOT RUN. Qwen2.5-7B-Instruct 4-bit + LoRA. Refuses to start unless C2_CONFIRM=1 (needs user approval first).
-    [ "${C2_CONFIRM:-0}" = "1" ] || { echo "c2_llm_lora is prepared but not approved: set C2_CONFIRM=1" >&2; exit 7; }
+    # C2: LoRA-adapted LLM classifier (single-pass prompt classification, rule-1 safe; no anti head). Needs the user's approval: C2_CONFIRM=1
+    # (given 2026-12-03, recorded in kaggle-run.yml and cycles.md C2). Session k = one track (1 EN | 2 ES | 3 EU), seeds 42/123/2024,
+    # 5 folds + official dev per seed, seed-major, resume-safe per job, one process per GPU, stops STARTING jobs BUDGET_HOURS-0.75h after start.
+    [ "${C2_CONFIRM:-0}" = "1" ] || { echo "c2_llm_lora needs the user's approval: set C2_CONFIRM=1" >&2; exit 7; }
+    START="$(date +%s)"; BUDGET_H="${BUDGET_HOURS:-10}"
     cd "$(dirname "$0")"; c1_install; task_data
-    par dico_nli.c2_llm_lora --tracks 1 --root "$ROOT" --out "$WORK/c2" || { finish _PARTIAL; exit 6; }
-    PYTHONPATH=src python3 -m dico_nli.c2_llm_lora --mode aggregate --root "$ROOT" --out "$WORK/c2"
-    echo "session=$SESSION stage=$STAGE sha=${CI_SHA:-unknown} ngpu=$NGPU" > "$WORK/info.txt"
+    export HF_HOME="${HF_HOME:-${WORK%/}_hf}"   # model cache OUTSIDE $WORK (15 GB must not land in the result zip)
+    DEADLINE=$((START + $(python3 -c "print(int(($BUDGET_H - 0.75) * 3600))")))
+    case "$SESSION" in ''|*[!0-9]*) echo "session must be an integer" >&2; exit 3 ;; esac
+    CFG=configs/c2_llm_lora_qwen25_7b.json
+    TR="$(PYTHONPATH=src python3 -c "from dico_nli.c2_llm_lora import run as r; print(' '.join(map(str, r.session_tracks(r.c1run.load_config(['--config','$CFG']), $SESSION))))")" || exit 3
+    C2="$WORK/c2"; RC=0
+    echo "c2_llm_lora session=$SESSION tracks=[$TR] ngpu=$NGPU deadline_in_s=$((DEADLINE - START)) hf_home=$HF_HOME"
+    # smoke gate: first candidate (model, quant) that loads, trains 2 steps, gives finite probabilities and a valid OOF/json format wins; else exit 5
+    CANDS="$(PYTHONPATH=src python3 -c "import json; [print(c['model'], c['quant']) for c in json.load(open('$CFG'))['candidates']]" </dev/null)"
+    MODEL=""; QUANT=""
+    while read -r m q; do
+      [ -n "$m" ] || continue
+      rm -rf "$WORK/c2_smoke"
+      if CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src python3 -m dico_nli.c2_llm_lora.run --smoke --model "$m" --quant "$q" --root "$ROOT" --out "$WORK/c2_smoke" </dev/null \
+         && PYTHONPATH=src python3 -m dico_nli.c1b.check_smoke "$WORK/c2_smoke" </dev/null; then
+        MODEL="$m"; QUANT="$q"; break
+      fi
+      echo "SMOKE GATE: candidate $m ($q) failed; trying the next" >&2
+    done <<< "$CANDS"
+    [ -n "$MODEL" ] || { echo "SMOKE GATE FAILED for every candidate" >&2; exit 5; }
+    echo "c2 model: $MODEL quant=$QUANT"
+    PYTHONPATH=src python3 -m dico_nli.c2_llm_lora.run --mode project --out "$WORK/c2_smoke" </dev/null || echo "projection failed (non-fatal)" >&2
+    par dico_nli.c2_llm_lora.run --model "$MODEL" --quant "$QUANT" --tracks $TR --root "$ROOT" --out "$C2" --deadline-epoch "$DEADLINE" || RC=1
+    [ -d "$C2/jobs" ] && { PYTHONPATH=src python3 -m dico_nli.c2_llm_lora.run --mode aggregate --root "$ROOT" --out "$C2" || RC=1; }
+    echo "session=$SESSION stage=$STAGE sha=${CI_SHA:-unknown} ngpu=$NGPU model=$MODEL quant=$QUANT tracks=$TR" > "$WORK/info.txt"
+    if [ $RC -ne 0 ]; then finish _PARTIAL; echo "c2_llm_lora: failed jobs, partial results zipped" >&2; exit 6; fi
     ;;
   *)
     echo "unknown STAGE=$STAGE" >&2; exit 3 ;;

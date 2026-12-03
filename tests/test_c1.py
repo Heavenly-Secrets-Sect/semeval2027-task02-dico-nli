@@ -122,13 +122,3 @@ class Driver(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class C2Prompt(unittest.TestCase):
-    def test_prompt_uses_only_instance_text(self):
-        from dico_nli.c2_llm_lora import build_prompt, CLASSES, LETTERS
-        p = build_prompt("Everyone is hungry", "Someone is hungry", "en", "es")
-        self.assertIn("Phrase 1 (English): Everyone is hungry", p)
-        self.assertIn("Phrase 2 (Spanish): Someone is hungry", p)
-        self.assertEqual(len(CLASSES), len(LETTERS))
-        self.assertEqual(CLASSES[0], "BACKWARD_ENTAILMENT")  # letter A

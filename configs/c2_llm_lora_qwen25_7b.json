@@ -1,22 +1,37 @@
 {
   "model": "Qwen/Qwen2.5-7B-Instruct",
-  "quant": "nf4-4bit",
-  "compute_dtype": "float16",
+  "quant": "nf4",
+  "candidates": [
+    {"model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4"},
+    {"model": "Qwen/Qwen2.5-3B-Instruct", "quant": "nf4"},
+    {"model": "Qwen/Qwen2.5-3B-Instruct", "quant": "fp16"}
+  ],
+  "candidates_note": "tried in order by the per-session smoke gate (load + 2 steps + finite logits on the real model); the first that passes is used for the whole session. fp16 3B is the no-bitsandbytes fallback (6.2 GB weights). Qwen3-4B is a possible swap but needs a newer transformers; not listed.",
   "lora_r": 16,
   "lora_alpha": 32,
   "lora_dropout": 0.05,
   "lora_target": "all-linear",
   "lr": 2e-4,
   "epochs": 2,
-  "batch_units": 4,
-  "grad_accum": 8,
-  "max_len": 160,
+  "micro_batch": 8,
+  "batch_units": 16,
+  "max_phrase_tokens": 48,
+  "eval_batch": 16,
   "warmup": 0.05,
   "weight_decay": 0.0,
+  "holdout_frac": 0.04,
+  "holdout_floor_wf1": 0.35,
+  "mean_seq_tokens": 160,
   "folds": 5,
   "seeds": [42, 123, 2024],
   "mixed_seeds": [42],
   "lambdas": [0.0],
   "lambda_select_track": 1,
-  "kill_A_hardcons_margin": 0.02
+  "kill_A_hardcons_margin": 0.02,
+  "reference": {"runs_csv_variant": "c1b_mdeberta_plain_l0", "seeds": [42, 123, 2024, 7, 99]},
+  "sessions": {
+    "1": {"tracks": [1], "name": "EN"},
+    "2": {"tracks": [2], "name": "ES"},
+    "3": {"tracks": [3], "name": "EU"}
+  }
 }

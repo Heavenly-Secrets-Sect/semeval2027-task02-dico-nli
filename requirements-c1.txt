@@ -4,5 +4,5 @@ sentencepiece
 protobuf
 tiktoken
 accelerate
-peft
-bitsandbytes
+peft>=0.11
+bitsandbytes>=0.43
