@@ -488,3 +488,405 @@ C1-0170,2026-12-02,7cfe51f,C1,c1_plain_l1@track1,123,dev_official,,soft_cons,0.8
 C1-0171,2026-12-02,7cfe51f,C1,c1_plain_l1@track1,2024,dev_official,,weighted_f1,0.7397,0,train -> official dev,9da6900ffc1c
 C1-0172,2026-12-02,7cfe51f,C1,c1_plain_l1@track1,2024,dev_official,,hard_cons,0.6968,0,train -> official dev,9da6900ffc1c
 C1-0173,2026-12-02,7cfe51f,C1,c1_plain_l1@track1,2024,dev_official,,soft_cons,0.7726,0,train -> official dev,9da6900ffc1c
+C1b-0000,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,7,cv5_grouped_train+dev,mean,weighted_f1,0.7916,0.1566,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0001,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,7,cv5_grouped_train+dev,mean,hard_cons,0.7617,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0002,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,7,cv5_grouped_train+dev,mean,soft_cons,0.8189,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0003,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,42,cv5_grouped_train+dev,mean,weighted_f1,0.7807,0.161,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0004,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,42,cv5_grouped_train+dev,mean,hard_cons,0.7618,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0005,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,42,cv5_grouped_train+dev,mean,soft_cons,0.8238,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0006,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,99,cv5_grouped_train+dev,mean,weighted_f1,0.7705,0.157,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0007,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,99,cv5_grouped_train+dev,mean,hard_cons,0.7395,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0008,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,99,cv5_grouped_train+dev,mean,soft_cons,0.8067,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0009,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,123,cv5_grouped_train+dev,mean,weighted_f1,0.7779,0.1568,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0010,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,123,cv5_grouped_train+dev,mean,hard_cons,0.752,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0011,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,123,cv5_grouped_train+dev,mean,soft_cons,0.8192,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0012,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,2024,cv5_grouped_train+dev,mean,weighted_f1,0.764,0.1566,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0013,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,2024,cv5_grouped_train+dev,mean,hard_cons,0.7338,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0014,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,2024,cv5_grouped_train+dev,mean,soft_cons,0.8044,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0015,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,7,dev_official,,weighted_f1,0.7805,0,train -> official dev,9da6900ffc1c
+C1b-0016,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,7,dev_official,,hard_cons,0.7545,0,train -> official dev,9da6900ffc1c
+C1b-0017,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,7,dev_official,,soft_cons,0.8303,0,train -> official dev,9da6900ffc1c
+C1b-0018,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,42,dev_official,,weighted_f1,0.7868,0,train -> official dev,9da6900ffc1c
+C1b-0019,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,42,dev_official,,hard_cons,0.7473,0,train -> official dev,9da6900ffc1c
+C1b-0020,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,42,dev_official,,soft_cons,0.7942,0,train -> official dev,9da6900ffc1c
+C1b-0021,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,99,dev_official,,weighted_f1,0.7963,0,train -> official dev,9da6900ffc1c
+C1b-0022,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,99,dev_official,,hard_cons,0.7726,0,train -> official dev,9da6900ffc1c
+C1b-0023,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,99,dev_official,,soft_cons,0.8303,0,train -> official dev,9da6900ffc1c
+C1b-0024,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,123,dev_official,,weighted_f1,0.7851,0,train -> official dev,9da6900ffc1c
+C1b-0025,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,123,dev_official,,hard_cons,0.769,0,train -> official dev,9da6900ffc1c
+C1b-0026,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,123,dev_official,,soft_cons,0.8339,0,train -> official dev,9da6900ffc1c
+C1b-0027,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,2024,dev_official,,weighted_f1,0.7623,0,train -> official dev,9da6900ffc1c
+C1b-0028,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,2024,dev_official,,hard_cons,0.7256,0,train -> official dev,9da6900ffc1c
+C1b-0029,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track1,2024,dev_official,,soft_cons,0.787,0,train -> official dev,9da6900ffc1c
+C1b-0030,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,7,cv5_grouped_train+dev,mean,weighted_f1,0.751,0.1617,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0031,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,7,cv5_grouped_train+dev,mean,hard_cons,0.7232,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0032,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,7,cv5_grouped_train+dev,mean,soft_cons,0.8028,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0033,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,42,cv5_grouped_train+dev,mean,weighted_f1,0.7515,0.1624,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0034,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,42,cv5_grouped_train+dev,mean,hard_cons,0.7138,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0035,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,42,cv5_grouped_train+dev,mean,soft_cons,0.7966,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0036,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,99,cv5_grouped_train+dev,mean,weighted_f1,0.7402,0.1621,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0037,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,99,cv5_grouped_train+dev,mean,hard_cons,0.697,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0038,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,99,cv5_grouped_train+dev,mean,soft_cons,0.7793,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0039,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,123,cv5_grouped_train+dev,mean,weighted_f1,0.7391,0.1619,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0040,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,123,cv5_grouped_train+dev,mean,hard_cons,0.6998,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0041,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,123,cv5_grouped_train+dev,mean,soft_cons,0.7852,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0042,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,2024,cv5_grouped_train+dev,mean,weighted_f1,0.7581,0.1616,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0043,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,2024,cv5_grouped_train+dev,mean,hard_cons,0.7223,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0044,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,2024,cv5_grouped_train+dev,mean,soft_cons,0.7985,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0045,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,7,dev_official,,weighted_f1,0.7275,0,train -> official dev,9da6900ffc1c
+C1b-0046,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,7,dev_official,,hard_cons,0.6895,0,train -> official dev,9da6900ffc1c
+C1b-0047,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,7,dev_official,,soft_cons,0.7798,0,train -> official dev,9da6900ffc1c
+C1b-0048,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,42,dev_official,,weighted_f1,0.7232,0,train -> official dev,9da6900ffc1c
+C1b-0049,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,42,dev_official,,hard_cons,0.6931,0,train -> official dev,9da6900ffc1c
+C1b-0050,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,42,dev_official,,soft_cons,0.7906,0,train -> official dev,9da6900ffc1c
+C1b-0051,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,99,dev_official,,weighted_f1,0.7566,0,train -> official dev,9da6900ffc1c
+C1b-0052,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,99,dev_official,,hard_cons,0.722,0,train -> official dev,9da6900ffc1c
+C1b-0053,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,99,dev_official,,soft_cons,0.8014,0,train -> official dev,9da6900ffc1c
+C1b-0054,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,123,dev_official,,weighted_f1,0.7695,0,train -> official dev,9da6900ffc1c
+C1b-0055,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,123,dev_official,,hard_cons,0.7365,0,train -> official dev,9da6900ffc1c
+C1b-0056,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,123,dev_official,,soft_cons,0.7906,0,train -> official dev,9da6900ffc1c
+C1b-0057,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,2024,dev_official,,weighted_f1,0.7198,0,train -> official dev,9da6900ffc1c
+C1b-0058,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,2024,dev_official,,hard_cons,0.6679,0,train -> official dev,9da6900ffc1c
+C1b-0059,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track2,2024,dev_official,,soft_cons,0.7581,0,train -> official dev,9da6900ffc1c
+C1b-0060,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,7,cv5_grouped_train+dev,mean,weighted_f1,0.7165,0.1614,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0061,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,7,cv5_grouped_train+dev,mean,hard_cons,0.686,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0062,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,7,cv5_grouped_train+dev,mean,soft_cons,0.7816,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0063,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,42,cv5_grouped_train+dev,mean,weighted_f1,0.7143,0.1617,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0064,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,42,cv5_grouped_train+dev,mean,hard_cons,0.6726,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0065,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,42,cv5_grouped_train+dev,mean,soft_cons,0.7712,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0066,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,99,cv5_grouped_train+dev,mean,weighted_f1,0.7043,0.161,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0067,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,99,cv5_grouped_train+dev,mean,hard_cons,0.6483,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0068,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,99,cv5_grouped_train+dev,mean,soft_cons,0.7407,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0069,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,123,cv5_grouped_train+dev,mean,weighted_f1,0.7011,0.1615,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0070,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,123,cv5_grouped_train+dev,mean,hard_cons,0.6618,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0071,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,123,cv5_grouped_train+dev,mean,soft_cons,0.7715,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0072,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,2024,cv5_grouped_train+dev,mean,weighted_f1,0.7046,0.1607,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0073,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,2024,cv5_grouped_train+dev,mean,hard_cons,0.6558,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0074,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,2024,cv5_grouped_train+dev,mean,soft_cons,0.7591,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0075,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,7,dev_official,,weighted_f1,0.6959,0,train -> official dev,9da6900ffc1c
+C1b-0076,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,7,dev_official,,hard_cons,0.6534,0,train -> official dev,9da6900ffc1c
+C1b-0077,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,7,dev_official,,soft_cons,0.7401,0,train -> official dev,9da6900ffc1c
+C1b-0078,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,42,dev_official,,weighted_f1,0.7491,0,train -> official dev,9da6900ffc1c
+C1b-0079,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,42,dev_official,,hard_cons,0.7148,0,train -> official dev,9da6900ffc1c
+C1b-0080,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,42,dev_official,,soft_cons,0.7762,0,train -> official dev,9da6900ffc1c
+C1b-0081,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,99,dev_official,,weighted_f1,0.7337,0,train -> official dev,9da6900ffc1c
+C1b-0082,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,99,dev_official,,hard_cons,0.6968,0,train -> official dev,9da6900ffc1c
+C1b-0083,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,99,dev_official,,soft_cons,0.7617,0,train -> official dev,9da6900ffc1c
+C1b-0084,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,123,dev_official,,weighted_f1,0.7245,0,train -> official dev,9da6900ffc1c
+C1b-0085,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,123,dev_official,,hard_cons,0.6606,0,train -> official dev,9da6900ffc1c
+C1b-0086,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,123,dev_official,,soft_cons,0.7148,0,train -> official dev,9da6900ffc1c
+C1b-0087,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,2024,dev_official,,weighted_f1,0.7399,0,train -> official dev,9da6900ffc1c
+C1b-0088,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,2024,dev_official,,hard_cons,0.6931,0,train -> official dev,9da6900ffc1c
+C1b-0089,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track3,2024,dev_official,,soft_cons,0.7653,0,train -> official dev,9da6900ffc1c
+C1b-0090,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track4,42,cv5_grouped_train+dev,mean,weighted_f1,0.7585,0.9253,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0091,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track4,42,cv5_grouped_train+dev,mean,hard_cons,0.772,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0092,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track4,42,cv5_grouped_train+dev,mean,soft_cons,0.862,0,microsoft/mdeberta-v3-base fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0093,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track4,42,dev_official,,weighted_f1,0.7435,0,train -> official dev,9da6900ffc1c
+C1b-0094,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track4,42,dev_official,,hard_cons,0.7431,0,train -> official dev,9da6900ffc1c
+C1b-0095,2026-12-03,640016f,C1b,c1b_mdeberta_plain_l0@track4,42,dev_official,,soft_cons,0.8303,0,train -> official dev,9da6900ffc1c
+C1b-0096,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,7,cv5_grouped_train+dev,mean,weighted_f1,0.5452,0.2514,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0097,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,7,cv5_grouped_train+dev,mean,hard_cons,0.4183,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0098,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,7,cv5_grouped_train+dev,mean,soft_cons,0.5245,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0099,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,42,cv5_grouped_train+dev,mean,weighted_f1,0.5424,0.2959,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0100,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,42,cv5_grouped_train+dev,mean,hard_cons,0.4529,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0101,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,42,cv5_grouped_train+dev,mean,soft_cons,0.5564,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0102,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,99,cv5_grouped_train+dev,mean,weighted_f1,0.5637,0.2513,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0103,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,99,cv5_grouped_train+dev,mean,hard_cons,0.4547,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0104,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,99,cv5_grouped_train+dev,mean,soft_cons,0.5577,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0105,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,123,cv5_grouped_train+dev,mean,weighted_f1,0.4734,0.2509,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0106,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,123,cv5_grouped_train+dev,mean,hard_cons,0.3669,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0107,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,123,cv5_grouped_train+dev,mean,soft_cons,0.4762,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0108,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,2024,cv5_grouped_train+dev,mean,weighted_f1,0.5192,0.2512,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0109,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,2024,cv5_grouped_train+dev,mean,hard_cons,0.3943,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0110,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,2024,cv5_grouped_train+dev,mean,soft_cons,0.4973,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0111,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,7,dev_official,,weighted_f1,0.4309,0,train -> official dev,9da6900ffc1c
+C1b-0112,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,7,dev_official,,hard_cons,0.2635,0,train -> official dev,9da6900ffc1c
+C1b-0113,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,7,dev_official,,soft_cons,0.3538,0,train -> official dev,9da6900ffc1c
+C1b-0114,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,42,dev_official,,weighted_f1,0.3751,0,train -> official dev,9da6900ffc1c
+C1b-0115,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,42,dev_official,,hard_cons,0.2166,0,train -> official dev,9da6900ffc1c
+C1b-0116,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,42,dev_official,,soft_cons,0.3069,0,train -> official dev,9da6900ffc1c
+C1b-0117,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,99,dev_official,,weighted_f1,0.2812,0,train -> official dev,9da6900ffc1c
+C1b-0118,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,99,dev_official,,hard_cons,0.065,0,train -> official dev,9da6900ffc1c
+C1b-0119,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,99,dev_official,,soft_cons,0.0722,0,train -> official dev,9da6900ffc1c
+C1b-0120,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,123,dev_official,,weighted_f1,0.6461,0,train -> official dev,9da6900ffc1c
+C1b-0121,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,123,dev_official,,hard_cons,0.6209,0,train -> official dev,9da6900ffc1c
+C1b-0122,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,123,dev_official,,soft_cons,0.7292,0,train -> official dev,9da6900ffc1c
+C1b-0123,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,2024,dev_official,,weighted_f1,0.6578,0,train -> official dev,9da6900ffc1c
+C1b-0124,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,2024,dev_official,,hard_cons,0.5812,0,train -> official dev,9da6900ffc1c
+C1b-0125,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track1,2024,dev_official,,soft_cons,0.6643,0,train -> official dev,9da6900ffc1c
+C1b-0126,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,7,cv5_grouped_train+dev,mean,weighted_f1,0.414,0.2642,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0127,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,7,cv5_grouped_train+dev,mean,hard_cons,0.2415,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0128,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,7,cv5_grouped_train+dev,mean,soft_cons,0.322,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0129,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,42,cv5_grouped_train+dev,mean,weighted_f1,0.4917,0.2638,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0130,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,42,cv5_grouped_train+dev,mean,hard_cons,0.4123,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0131,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,42,cv5_grouped_train+dev,mean,soft_cons,0.5592,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0132,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,99,cv5_grouped_train+dev,mean,weighted_f1,0.4395,0.2638,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0133,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,99,cv5_grouped_train+dev,mean,hard_cons,0.364,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0134,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,99,cv5_grouped_train+dev,mean,soft_cons,0.5217,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0135,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,123,cv5_grouped_train+dev,mean,weighted_f1,0.3324,0.2641,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0136,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,123,cv5_grouped_train+dev,mean,hard_cons,0.2232,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0137,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,123,cv5_grouped_train+dev,mean,soft_cons,0.2934,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0138,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,2024,cv5_grouped_train+dev,mean,weighted_f1,0.4621,0.3084,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0139,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,2024,cv5_grouped_train+dev,mean,hard_cons,0.2985,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0140,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,2024,cv5_grouped_train+dev,mean,soft_cons,0.3759,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0141,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,7,dev_official,,weighted_f1,0.6236,0,train -> official dev,9da6900ffc1c
+C1b-0142,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,7,dev_official,,hard_cons,0.5776,0,train -> official dev,9da6900ffc1c
+C1b-0143,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,7,dev_official,,soft_cons,0.6679,0,train -> official dev,9da6900ffc1c
+C1b-0144,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,42,dev_official,,weighted_f1,0.5244,0,train -> official dev,9da6900ffc1c
+C1b-0145,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,42,dev_official,,hard_cons,0.5126,0,train -> official dev,9da6900ffc1c
+C1b-0146,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,42,dev_official,,soft_cons,0.6462,0,train -> official dev,9da6900ffc1c
+C1b-0147,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,99,dev_official,,weighted_f1,0.5482,0,train -> official dev,9da6900ffc1c
+C1b-0148,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,99,dev_official,,hard_cons,0.4765,0,train -> official dev,9da6900ffc1c
+C1b-0149,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,99,dev_official,,soft_cons,0.5776,0,train -> official dev,9da6900ffc1c
+C1b-0150,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,123,dev_official,,weighted_f1,0.63,0,train -> official dev,9da6900ffc1c
+C1b-0151,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,123,dev_official,,hard_cons,0.6029,0,train -> official dev,9da6900ffc1c
+C1b-0152,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,123,dev_official,,soft_cons,0.7437,0,train -> official dev,9da6900ffc1c
+C1b-0153,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,2024,dev_official,,weighted_f1,0.4675,0,train -> official dev,9da6900ffc1c
+C1b-0154,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,2024,dev_official,,hard_cons,0.3177,0,train -> official dev,9da6900ffc1c
+C1b-0155,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track2,2024,dev_official,,soft_cons,0.3899,0,train -> official dev,9da6900ffc1c
+C1b-0156,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,7,cv5_grouped_train+dev,mean,weighted_f1,0.4056,0.2658,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0157,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,7,cv5_grouped_train+dev,mean,hard_cons,0.2996,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0158,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,7,cv5_grouped_train+dev,mean,soft_cons,0.4111,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0159,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,42,cv5_grouped_train+dev,mean,weighted_f1,0.3858,0.3101,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0160,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,42,cv5_grouped_train+dev,mean,hard_cons,0.259,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0161,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,42,cv5_grouped_train+dev,mean,soft_cons,0.4204,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0162,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,99,cv5_grouped_train+dev,mean,weighted_f1,0.5424,0.2657,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0163,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,99,cv5_grouped_train+dev,mean,hard_cons,0.4633,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0164,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,99,cv5_grouped_train+dev,mean,soft_cons,0.5864,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0165,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,123,cv5_grouped_train+dev,mean,weighted_f1,0.4696,0.2656,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0166,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,123,cv5_grouped_train+dev,mean,hard_cons,0.3901,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0167,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,123,cv5_grouped_train+dev,mean,soft_cons,0.5093,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0168,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,2024,cv5_grouped_train+dev,mean,weighted_f1,0.5265,0.2655,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0169,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,2024,cv5_grouped_train+dev,mean,hard_cons,0.4421,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0170,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,2024,cv5_grouped_train+dev,mean,soft_cons,0.5807,0,FacebookAI/xlm-roberta-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0171,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,7,dev_official,,weighted_f1,0.5749,0,train -> official dev,9da6900ffc1c
+C1b-0172,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,7,dev_official,,hard_cons,0.5054,0,train -> official dev,9da6900ffc1c
+C1b-0173,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,7,dev_official,,soft_cons,0.6318,0,train -> official dev,9da6900ffc1c
+C1b-0174,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,42,dev_official,,weighted_f1,0.5755,0,train -> official dev,9da6900ffc1c
+C1b-0175,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,42,dev_official,,hard_cons,0.5632,0,train -> official dev,9da6900ffc1c
+C1b-0176,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,42,dev_official,,soft_cons,0.7148,0,train -> official dev,9da6900ffc1c
+C1b-0177,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,99,dev_official,,weighted_f1,0.556,0,train -> official dev,9da6900ffc1c
+C1b-0178,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,99,dev_official,,hard_cons,0.4621,0,train -> official dev,9da6900ffc1c
+C1b-0179,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,99,dev_official,,soft_cons,0.5523,0,train -> official dev,9da6900ffc1c
+C1b-0180,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,123,dev_official,,weighted_f1,0.5929,0,train -> official dev,9da6900ffc1c
+C1b-0181,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,123,dev_official,,hard_cons,0.5523,0,train -> official dev,9da6900ffc1c
+C1b-0182,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,123,dev_official,,soft_cons,0.704,0,train -> official dev,9da6900ffc1c
+C1b-0183,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,2024,dev_official,,weighted_f1,0.5025,0,train -> official dev,9da6900ffc1c
+C1b-0184,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,2024,dev_official,,hard_cons,0.4332,0,train -> official dev,9da6900ffc1c
+C1b-0185,2026-12-03,640016f,C1b,c1b_xlmr_large_plain_l0@track3,2024,dev_official,,soft_cons,0.5451,0,train -> official dev,9da6900ffc1c
+C1b-0186,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,7,cv5_grouped_train+dev,mean,weighted_f1,0.7527,0.2534,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0187,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,7,cv5_grouped_train+dev,mean,hard_cons,0.7025,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0188,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,7,cv5_grouped_train+dev,mean,soft_cons,0.7776,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0189,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,42,cv5_grouped_train+dev,mean,weighted_f1,0.756,0.2567,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0190,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,42,cv5_grouped_train+dev,mean,hard_cons,0.7101,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0191,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,42,cv5_grouped_train+dev,mean,soft_cons,0.7852,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0192,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,99,cv5_grouped_train+dev,mean,weighted_f1,0.7371,0.2534,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0193,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,99,cv5_grouped_train+dev,mean,hard_cons,0.6935,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0194,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,99,cv5_grouped_train+dev,mean,soft_cons,0.769,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0195,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,123,cv5_grouped_train+dev,mean,weighted_f1,0.7431,0.2533,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0196,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,123,cv5_grouped_train+dev,mean,hard_cons,0.6988,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0197,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,123,cv5_grouped_train+dev,mean,soft_cons,0.775,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0198,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,2024,cv5_grouped_train+dev,mean,weighted_f1,0.7526,0.2534,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0199,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,2024,cv5_grouped_train+dev,mean,hard_cons,0.7126,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0200,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,2024,cv5_grouped_train+dev,mean,soft_cons,0.7851,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0201,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,7,dev_official,,weighted_f1,0.7631,0,train -> official dev,9da6900ffc1c
+C1b-0202,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,7,dev_official,,hard_cons,0.7112,0,train -> official dev,9da6900ffc1c
+C1b-0203,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,7,dev_official,,soft_cons,0.7581,0,train -> official dev,9da6900ffc1c
+C1b-0204,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,42,dev_official,,weighted_f1,0.7401,0,train -> official dev,9da6900ffc1c
+C1b-0205,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,42,dev_official,,hard_cons,0.704,0,train -> official dev,9da6900ffc1c
+C1b-0206,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,42,dev_official,,soft_cons,0.7726,0,train -> official dev,9da6900ffc1c
+C1b-0207,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,99,dev_official,,weighted_f1,0.748,0,train -> official dev,9da6900ffc1c
+C1b-0208,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,99,dev_official,,hard_cons,0.6823,0,train -> official dev,9da6900ffc1c
+C1b-0209,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,99,dev_official,,soft_cons,0.7401,0,train -> official dev,9da6900ffc1c
+C1b-0210,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,123,dev_official,,weighted_f1,0.7518,0,train -> official dev,9da6900ffc1c
+C1b-0211,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,123,dev_official,,hard_cons,0.6931,0,train -> official dev,9da6900ffc1c
+C1b-0212,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,123,dev_official,,soft_cons,0.769,0,train -> official dev,9da6900ffc1c
+C1b-0213,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,2024,dev_official,,weighted_f1,0.7402,0,train -> official dev,9da6900ffc1c
+C1b-0214,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,2024,dev_official,,hard_cons,0.6859,0,train -> official dev,9da6900ffc1c
+C1b-0215,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track1,2024,dev_official,,soft_cons,0.7509,0,train -> official dev,9da6900ffc1c
+C1b-0216,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,7,cv5_grouped_train+dev,mean,weighted_f1,0.7403,0.2659,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0217,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,7,cv5_grouped_train+dev,mean,hard_cons,0.6894,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0218,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,7,cv5_grouped_train+dev,mean,soft_cons,0.7691,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0219,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,42,cv5_grouped_train+dev,mean,weighted_f1,0.7423,0.2664,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0220,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,42,cv5_grouped_train+dev,mean,hard_cons,0.697,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0221,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,42,cv5_grouped_train+dev,mean,soft_cons,0.775,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0222,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,99,cv5_grouped_train+dev,mean,weighted_f1,0.7411,0.2661,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0223,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,99,cv5_grouped_train+dev,mean,hard_cons,0.6907,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0224,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,99,cv5_grouped_train+dev,mean,soft_cons,0.766,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0225,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,123,cv5_grouped_train+dev,mean,weighted_f1,0.7351,0.2662,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0226,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,123,cv5_grouped_train+dev,mean,hard_cons,0.6758,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0227,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,123,cv5_grouped_train+dev,mean,soft_cons,0.7593,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0228,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,2024,cv5_grouped_train+dev,mean,weighted_f1,0.749,0.2663,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0229,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,2024,cv5_grouped_train+dev,mean,hard_cons,0.7082,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0230,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,2024,cv5_grouped_train+dev,mean,soft_cons,0.7884,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0231,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,7,dev_official,,weighted_f1,0.7306,0,train -> official dev,9da6900ffc1c
+C1b-0232,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,7,dev_official,,hard_cons,0.6643,0,train -> official dev,9da6900ffc1c
+C1b-0233,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,7,dev_official,,soft_cons,0.7545,0,train -> official dev,9da6900ffc1c
+C1b-0234,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,42,dev_official,,weighted_f1,0.7371,0,train -> official dev,9da6900ffc1c
+C1b-0235,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,42,dev_official,,hard_cons,0.6787,0,train -> official dev,9da6900ffc1c
+C1b-0236,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,42,dev_official,,soft_cons,0.7545,0,train -> official dev,9da6900ffc1c
+C1b-0237,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,99,dev_official,,weighted_f1,0.7143,0,train -> official dev,9da6900ffc1c
+C1b-0238,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,99,dev_official,,hard_cons,0.657,0,train -> official dev,9da6900ffc1c
+C1b-0239,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,99,dev_official,,soft_cons,0.7401,0,train -> official dev,9da6900ffc1c
+C1b-0240,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,123,dev_official,,weighted_f1,0.7081,0,train -> official dev,9da6900ffc1c
+C1b-0241,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,123,dev_official,,hard_cons,0.639,0,train -> official dev,9da6900ffc1c
+C1b-0242,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,123,dev_official,,soft_cons,0.7256,0,train -> official dev,9da6900ffc1c
+C1b-0243,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,2024,dev_official,,weighted_f1,0.7263,0,train -> official dev,9da6900ffc1c
+C1b-0244,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,2024,dev_official,,hard_cons,0.6643,0,train -> official dev,9da6900ffc1c
+C1b-0245,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track2,2024,dev_official,,soft_cons,0.7401,0,train -> official dev,9da6900ffc1c
+C1b-0246,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,7,cv5_grouped_train+dev,mean,weighted_f1,0.6706,0.2679,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0247,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,7,cv5_grouped_train+dev,mean,hard_cons,0.6191,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0248,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,7,cv5_grouped_train+dev,mean,soft_cons,0.7345,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0249,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,42,cv5_grouped_train+dev,mean,weighted_f1,0.6616,0.2682,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0250,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,42,cv5_grouped_train+dev,mean,hard_cons,0.6018,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0251,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,42,cv5_grouped_train+dev,mean,soft_cons,0.7271,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0252,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,99,cv5_grouped_train+dev,mean,weighted_f1,0.6561,0.2679,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0253,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,99,cv5_grouped_train+dev,mean,hard_cons,0.5977,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0254,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,99,cv5_grouped_train+dev,mean,soft_cons,0.7181,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0255,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,123,cv5_grouped_train+dev,mean,weighted_f1,0.6586,0.2678,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0256,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,123,cv5_grouped_train+dev,mean,hard_cons,0.6043,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0257,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,123,cv5_grouped_train+dev,mean,soft_cons,0.7222,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0258,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,2024,cv5_grouped_train+dev,mean,weighted_f1,0.6591,0.2678,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0259,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,2024,cv5_grouped_train+dev,mean,hard_cons,0.612,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0260,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,2024,cv5_grouped_train+dev,mean,soft_cons,0.7267,0,intfloat/multilingual-e5-large fp16 lr1e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0261,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,7,dev_official,,weighted_f1,0.6368,0,train -> official dev,9da6900ffc1c
+C1b-0262,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,7,dev_official,,hard_cons,0.5812,0,train -> official dev,9da6900ffc1c
+C1b-0263,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,7,dev_official,,soft_cons,0.6968,0,train -> official dev,9da6900ffc1c
+C1b-0264,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,42,dev_official,,weighted_f1,0.6454,0,train -> official dev,9da6900ffc1c
+C1b-0265,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,42,dev_official,,hard_cons,0.5812,0,train -> official dev,9da6900ffc1c
+C1b-0266,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,42,dev_official,,soft_cons,0.6787,0,train -> official dev,9da6900ffc1c
+C1b-0267,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,99,dev_official,,weighted_f1,0.6695,0,train -> official dev,9da6900ffc1c
+C1b-0268,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,99,dev_official,,hard_cons,0.5993,0,train -> official dev,9da6900ffc1c
+C1b-0269,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,99,dev_official,,soft_cons,0.6787,0,train -> official dev,9da6900ffc1c
+C1b-0270,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,123,dev_official,,weighted_f1,0.6721,0,train -> official dev,9da6900ffc1c
+C1b-0271,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,123,dev_official,,hard_cons,0.6137,0,train -> official dev,9da6900ffc1c
+C1b-0272,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,123,dev_official,,soft_cons,0.6968,0,train -> official dev,9da6900ffc1c
+C1b-0273,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,2024,dev_official,,weighted_f1,0.6505,0,train -> official dev,9da6900ffc1c
+C1b-0274,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,2024,dev_official,,hard_cons,0.5884,0,train -> official dev,9da6900ffc1c
+C1b-0275,2026-12-03,640016f,C1b,c1b_e5_large_plain_l0@track3,2024,dev_official,,soft_cons,0.6859,0,train -> official dev,9da6900ffc1c
+C1b-0276,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,7,cv5_grouped_train+dev,mean,weighted_f1,0.7283,0.1837,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0277,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,7,cv5_grouped_train+dev,mean,hard_cons,0.6843,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0278,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,7,cv5_grouped_train+dev,mean,soft_cons,0.7613,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0279,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,42,cv5_grouped_train+dev,mean,weighted_f1,0.7293,0.1876,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0280,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,42,cv5_grouped_train+dev,mean,hard_cons,0.6836,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0281,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,42,cv5_grouped_train+dev,mean,soft_cons,0.7577,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0282,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,99,cv5_grouped_train+dev,mean,weighted_f1,0.7205,0.1836,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0283,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,99,cv5_grouped_train+dev,mean,hard_cons,0.6703,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0284,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,99,cv5_grouped_train+dev,mean,soft_cons,0.7511,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0285,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,123,cv5_grouped_train+dev,mean,weighted_f1,0.7261,0.1836,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0286,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,123,cv5_grouped_train+dev,mean,hard_cons,0.6879,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0287,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,123,cv5_grouped_train+dev,mean,soft_cons,0.7617,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0288,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,2024,cv5_grouped_train+dev,mean,weighted_f1,0.7364,0.1834,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0289,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,2024,cv5_grouped_train+dev,mean,hard_cons,0.6902,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0290,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,2024,cv5_grouped_train+dev,mean,soft_cons,0.762,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0291,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,7,dev_official,,weighted_f1,0.7233,0,train -> official dev,9da6900ffc1c
+C1b-0292,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,7,dev_official,,hard_cons,0.6787,0,train -> official dev,9da6900ffc1c
+C1b-0293,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,7,dev_official,,soft_cons,0.7437,0,train -> official dev,9da6900ffc1c
+C1b-0294,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,42,dev_official,,weighted_f1,0.7345,0,train -> official dev,9da6900ffc1c
+C1b-0295,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,42,dev_official,,hard_cons,0.6968,0,train -> official dev,9da6900ffc1c
+C1b-0296,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,42,dev_official,,soft_cons,0.7762,0,train -> official dev,9da6900ffc1c
+C1b-0297,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,99,dev_official,,weighted_f1,0.7195,0,train -> official dev,9da6900ffc1c
+C1b-0298,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,99,dev_official,,hard_cons,0.657,0,train -> official dev,9da6900ffc1c
+C1b-0299,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,99,dev_official,,soft_cons,0.722,0,train -> official dev,9da6900ffc1c
+C1b-0300,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,123,dev_official,,weighted_f1,0.7121,0,train -> official dev,9da6900ffc1c
+C1b-0301,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,123,dev_official,,hard_cons,0.6787,0,train -> official dev,9da6900ffc1c
+C1b-0302,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,123,dev_official,,soft_cons,0.769,0,train -> official dev,9da6900ffc1c
+C1b-0303,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,2024,dev_official,,weighted_f1,0.7119,0,train -> official dev,9da6900ffc1c
+C1b-0304,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,2024,dev_official,,hard_cons,0.657,0,train -> official dev,9da6900ffc1c
+C1b-0305,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track1,2024,dev_official,,soft_cons,0.7292,0,train -> official dev,9da6900ffc1c
+C1b-0306,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,7,cv5_grouped_train+dev,mean,weighted_f1,0.7079,0.1853,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0307,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,7,cv5_grouped_train+dev,mean,hard_cons,0.6644,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0308,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,7,cv5_grouped_train+dev,mean,soft_cons,0.7496,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0309,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,42,cv5_grouped_train+dev,mean,weighted_f1,0.6935,0.186,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0310,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,42,cv5_grouped_train+dev,mean,hard_cons,0.6409,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0311,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,42,cv5_grouped_train+dev,mean,soft_cons,0.7339,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0312,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,99,cv5_grouped_train+dev,mean,weighted_f1,0.6913,0.1851,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0313,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,99,cv5_grouped_train+dev,mean,hard_cons,0.6479,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0314,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,99,cv5_grouped_train+dev,mean,soft_cons,0.7535,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0315,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,123,cv5_grouped_train+dev,mean,weighted_f1,0.7082,0.1854,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0316,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,123,cv5_grouped_train+dev,mean,hard_cons,0.6546,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0317,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,123,cv5_grouped_train+dev,mean,soft_cons,0.7362,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0318,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,2024,cv5_grouped_train+dev,mean,weighted_f1,0.7082,0.1854,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0319,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,2024,cv5_grouped_train+dev,mean,hard_cons,0.6527,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0320,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,2024,cv5_grouped_train+dev,mean,soft_cons,0.7335,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0321,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,7,dev_official,,weighted_f1,0.7038,0,train -> official dev,9da6900ffc1c
+C1b-0322,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,7,dev_official,,hard_cons,0.6643,0,train -> official dev,9da6900ffc1c
+C1b-0323,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,7,dev_official,,soft_cons,0.7437,0,train -> official dev,9da6900ffc1c
+C1b-0324,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,42,dev_official,,weighted_f1,0.6947,0,train -> official dev,9da6900ffc1c
+C1b-0325,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,42,dev_official,,hard_cons,0.6534,0,train -> official dev,9da6900ffc1c
+C1b-0326,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,42,dev_official,,soft_cons,0.7329,0,train -> official dev,9da6900ffc1c
+C1b-0327,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,99,dev_official,,weighted_f1,0.6925,0,train -> official dev,9da6900ffc1c
+C1b-0328,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,99,dev_official,,hard_cons,0.6426,0,train -> official dev,9da6900ffc1c
+C1b-0329,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,99,dev_official,,soft_cons,0.7184,0,train -> official dev,9da6900ffc1c
+C1b-0330,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,123,dev_official,,weighted_f1,0.6551,0,train -> official dev,9da6900ffc1c
+C1b-0331,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,123,dev_official,,hard_cons,0.6137,0,train -> official dev,9da6900ffc1c
+C1b-0332,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,123,dev_official,,soft_cons,0.6968,0,train -> official dev,9da6900ffc1c
+C1b-0333,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,2024,dev_official,,weighted_f1,0.7086,0,train -> official dev,9da6900ffc1c
+C1b-0334,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,2024,dev_official,,hard_cons,0.6643,0,train -> official dev,9da6900ffc1c
+C1b-0335,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track2,2024,dev_official,,soft_cons,0.7401,0,train -> official dev,9da6900ffc1c
+C1b-0336,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,7,cv5_grouped_train+dev,mean,weighted_f1,0.6951,0.1858,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0337,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,7,cv5_grouped_train+dev,mean,hard_cons,0.6475,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0338,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,7,cv5_grouped_train+dev,mean,soft_cons,0.7457,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0339,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,42,cv5_grouped_train+dev,mean,weighted_f1,0.6758,0.1856,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0340,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,42,cv5_grouped_train+dev,mean,hard_cons,0.6193,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0341,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,42,cv5_grouped_train+dev,mean,soft_cons,0.7222,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0342,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,99,cv5_grouped_train+dev,mean,weighted_f1,0.6756,0.1852,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0343,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,99,cv5_grouped_train+dev,mean,hard_cons,0.6181,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0344,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,99,cv5_grouped_train+dev,mean,soft_cons,0.7203,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0345,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,123,cv5_grouped_train+dev,mean,weighted_f1,0.6699,0.1854,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0346,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,123,cv5_grouped_train+dev,mean,hard_cons,0.6201,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0347,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,123,cv5_grouped_train+dev,mean,soft_cons,0.724,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0348,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,2024,cv5_grouped_train+dev,mean,weighted_f1,0.6895,0.1853,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0349,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,2024,cv5_grouped_train+dev,mean,hard_cons,0.6451,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0350,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,2024,cv5_grouped_train+dev,mean,soft_cons,0.7464,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0351,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,7,dev_official,,weighted_f1,0.6975,0,train -> official dev,9da6900ffc1c
+C1b-0352,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,7,dev_official,,hard_cons,0.6318,0,train -> official dev,9da6900ffc1c
+C1b-0353,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,7,dev_official,,soft_cons,0.7112,0,train -> official dev,9da6900ffc1c
+C1b-0354,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,42,dev_official,,weighted_f1,0.6954,0,train -> official dev,9da6900ffc1c
+C1b-0355,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,42,dev_official,,hard_cons,0.657,0,train -> official dev,9da6900ffc1c
+C1b-0356,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,42,dev_official,,soft_cons,0.7581,0,train -> official dev,9da6900ffc1c
+C1b-0357,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,99,dev_official,,weighted_f1,0.6881,0,train -> official dev,9da6900ffc1c
+C1b-0358,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,99,dev_official,,hard_cons,0.6354,0,train -> official dev,9da6900ffc1c
+C1b-0359,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,99,dev_official,,soft_cons,0.7256,0,train -> official dev,9da6900ffc1c
+C1b-0360,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,123,dev_official,,weighted_f1,0.6563,0,train -> official dev,9da6900ffc1c
+C1b-0361,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,123,dev_official,,hard_cons,0.6173,0,train -> official dev,9da6900ffc1c
+C1b-0362,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,123,dev_official,,soft_cons,0.7184,0,train -> official dev,9da6900ffc1c
+C1b-0363,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,2024,dev_official,,weighted_f1,0.6758,0,train -> official dev,9da6900ffc1c
+C1b-0364,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,2024,dev_official,,hard_cons,0.6173,0,train -> official dev,9da6900ffc1c
+C1b-0365,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track3,2024,dev_official,,soft_cons,0.7004,0,train -> official dev,9da6900ffc1c
+C1b-0366,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track4,42,cv5_grouped_train+dev,mean,weighted_f1,0.7328,1.0758,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0367,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track4,42,cv5_grouped_train+dev,mean,hard_cons,0.722,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0368,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track4,42,cv5_grouped_train+dev,mean,soft_cons,0.8172,0,sentence-transformers/LaBSE fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0369,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track4,42,dev_official,,weighted_f1,0.7145,0,train -> official dev,9da6900ffc1c
+C1b-0370,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track4,42,dev_official,,hard_cons,0.6986,0,train -> official dev,9da6900ffc1c
+C1b-0371,2026-12-03,640016f,C1b,c1b_labse_plain_l0@track4,42,dev_official,,soft_cons,0.7948,0,train -> official dev,9da6900ffc1c
+C1b-0372,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,7,cv5_grouped_train+dev,mean,weighted_f1,0.6737,0.0689,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0373,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,7,cv5_grouped_train+dev,mean,hard_cons,0.6331,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0374,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,7,cv5_grouped_train+dev,mean,soft_cons,0.7516,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0375,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,42,cv5_grouped_train+dev,mean,weighted_f1,0.6812,0.0733,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0376,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,42,cv5_grouped_train+dev,mean,hard_cons,0.6467,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0377,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,42,cv5_grouped_train+dev,mean,soft_cons,0.7686,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0378,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,99,cv5_grouped_train+dev,mean,weighted_f1,0.679,0.0691,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0379,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,99,cv5_grouped_train+dev,mean,hard_cons,0.6481,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0380,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,99,cv5_grouped_train+dev,mean,soft_cons,0.7625,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0381,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,123,cv5_grouped_train+dev,mean,weighted_f1,0.6762,0.069,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0382,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,123,cv5_grouped_train+dev,mean,hard_cons,0.6459,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0383,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,123,cv5_grouped_train+dev,mean,soft_cons,0.7716,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0384,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,2024,cv5_grouped_train+dev,mean,weighted_f1,0.6844,0.0689,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0385,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,2024,cv5_grouped_train+dev,mean,hard_cons,0.6517,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0386,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,2024,cv5_grouped_train+dev,mean,soft_cons,0.7651,0,ixa-ehu/berteus-base-cased fp16 lr2e-05 4ep; mean over folds; gpu_hours = whole seed incl. dev job on first metric row,9da6900ffc1c
+C1b-0387,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,7,dev_official,,weighted_f1,0.6589,0,train -> official dev,9da6900ffc1c
+C1b-0388,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,7,dev_official,,hard_cons,0.6245,0,train -> official dev,9da6900ffc1c
+C1b-0389,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,7,dev_official,,soft_cons,0.7292,0,train -> official dev,9da6900ffc1c
+C1b-0390,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,42,dev_official,,weighted_f1,0.6484,0,train -> official dev,9da6900ffc1c
+C1b-0391,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,42,dev_official,,hard_cons,0.5848,0,train -> official dev,9da6900ffc1c
+C1b-0392,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,42,dev_official,,soft_cons,0.704,0,train -> official dev,9da6900ffc1c
+C1b-0393,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,99,dev_official,,weighted_f1,0.6609,0,train -> official dev,9da6900ffc1c
+C1b-0394,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,99,dev_official,,hard_cons,0.6029,0,train -> official dev,9da6900ffc1c
+C1b-0395,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,99,dev_official,,soft_cons,0.722,0,train -> official dev,9da6900ffc1c
+C1b-0396,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,123,dev_official,,weighted_f1,0.6617,0,train -> official dev,9da6900ffc1c
+C1b-0397,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,123,dev_official,,hard_cons,0.6354,0,train -> official dev,9da6900ffc1c
+C1b-0398,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,123,dev_official,,soft_cons,0.7509,0,train -> official dev,9da6900ffc1c
+C1b-0399,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,2024,dev_official,,weighted_f1,0.6751,0,train -> official dev,9da6900ffc1c
+C1b-0400,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,2024,dev_official,,hard_cons,0.6282,0,train -> official dev,9da6900ffc1c
+C1b-0401,2026-12-03,640016f,C1b,c1b_berteus_eu_plain_l0@track3,2024,dev_official,,soft_cons,0.7401,0,train -> official dev,9da6900ffc1c

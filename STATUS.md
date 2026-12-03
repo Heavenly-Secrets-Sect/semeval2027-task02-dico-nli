@@ -1,5 +1,5 @@
 # STATUS: semeval2027-task02-dico-nli
-Last updated: 2026-12-03. Update this file at the end of every working session. Research details: RESEARCH.md.
+Last updated: 2026-12-03 (C1b ingested). Update this file at the end of every working session. Research details: RESEARCH.md.
 
 ## Task
 - SemEval-2027 Task 2: DiCo-NLI: https://inigolopezgazpio.net/SemEval-2027-Task-2-DiCo-NLI/
@@ -10,14 +10,15 @@ Last updated: 2026-12-03. Update this file at the end of every working session. 
 - Dates: Development until 10 Jan 2027 06:59 GMT+7; final evaluation 10 Jan 07:00 to 1 Feb 06:59 GMT+7; paper in February (tentative). Submission limits are shown on the Codabench submission page.
 
 ## Current state
-- Phase: Khởi động (C0 and C1 done; C1b code ready, not released)
+- Phase: Khởi động (C0, C1, C1b done; encoder swapping parked; next C2 c2_llm_lora, needs approval)
 - C0 done, but its layout shortcut and the link_reverses/joint-decode variants are FORBIDDEN by rule 1 for any submission; they now live in `src/dico_nli/analysis/` (dev analysis only) and tests/test_rule1.py asserts the submission code (`dico_nli.c1`, `c2_llm_lora`, data, models, evalutil) never imports them. Variant budget raised 8 -> 14 (PROTOCOL change log); C1 will use 5 (12/14 after C1).
 - C1 ran (release c1-encoder-001, Kaggle 2xT4, ~0.47 GPU-h per job, ~6.2 GPU-h summed in runs.csv): stage `c1_encoder`, mDeBERTa-v3-base, variants plain (lambda 0, 0.1, 0.5, 1 on EN; lambda 0 on ES/EU/Mixed) and anti (all tracks); 5-fold grouped CV x seeds 42/123/2024 (Mixed seed 42) plus official dev fit. Rows are in runs.csv, result card in cycles.md. lambda* = 0 (training-only consistency loss gave no gain). Kill rule A not triggered. C2 `c2_llm_lora` (Qwen2.5-7B 4-bit LoRA) stays code + config only (refuses to start without C2_CONFIRM=1); owner prefers BERT-based models, so it is a comparison only.
-- `kaggle-run.yml` still `STAGE=smoke`.
+- C1b ran (release c1b-night-001, 640016f, 3 sessions, ~15.5 GPU-h summed, 2.1/2.0/3.8 h wall, all exit 0, no job skipped or fallen back). Grouped-CV mean EN/ES/EU wF1/HardCons, 5 seeds: mdeberta .744/.709 (EN .777/.750, ES .748/.711, EU .708/.665; Mixed .759/.772), e5_large .717/.668, labse .704/.655 (Mixed .733/.722), berteus_eu EU .679/.645, xlmr_large .474/.365 (UNSTABLE: 39/90 jobs wF1 < .5, 3 collapse retries; optimisation failure, not a capacity result). Official dev: mdeberta EN .782/.754, ES .739/.702, EU .729/.684. Every encoder is worse than mDeBERTa on all seeds and all tracks, paired dev bootstrap CIs exclude 0 (except e5 ES wF1). Kill rule triggered: encoder swapping parked. Details: cycles.md C1b; per-model rows in runs.csv (C1b-0000..0401).
+- `kaggle-run.yml` still points to `STAGE=c1b_night` (already run; reset before the next release).
 - Numbers (grouped CV mean±SD | official dev; wF1 / HardCons / SoftCons): plain lambda 0: EN .774±.009/.749±.014/.816±.010 | .778/.747/.805; ES .750/.712/.793 | .738/.699/.780; EU .707/.663/.767 | .738/.690/.752; Mixed .759/.772/.862 | .744/.743/.830. ANTI (rule-1 GRAY ZONE): EN .805±.002/.824±.004/.898±.004 | .821/.838/.901; ES .778/.796/.895 | .776/.803/.893; EU .727/.739/.866 | .748/.767/.872; Mixed .759/.791/.901 | .750/.785/.889. HardCons gain ANTI over plain: EN +.075, ES +.085, EU +.076, Mixed +.019 (mean EN/ES/EU +.0785 vs margin .02). Lambda 0.1/0.5/1 on EN: wF1 .774/.767/.761, Hard .748/.745/.740. C0 tfidf_lr: EN wF1 .623 / Hard .649 (dev EN .595/.603). Organizer pilot (DeBERTa-v3-base, EN, other data): .75 / .79 Hard / .84 Soft. Caveats: seeds only change folds and initialisation so SDs understate uncertainty; no paired test yet; the plain arm is the rule-1-safe candidate, ANTI is not submittable until the organizers rule.
 
 ## Next step
-- C1b (prepared 2026-12-03, NOT run, needs release + approval of variant budget 14 -> 16): `STAGE=c1b_night`, 3 sessions (1 xlmr_large, 2 e5_large, 3 mdeberta 5-seed reference + LaBSE + BERTeus EU-only + Mixed), plain head only, 5 seeds, kill rule in cycles.md. `kaggle-run.yml` already points to it. GPU-h and job times are extrapolated (UNVERIFIED). After the zips return: run `dico_nli.analysis.paired_dev` offline over all four model dirs; if nothing beats mDeBERTa by > 1 seed SD on wF1 and HardCons, park encoder swapping and go to c2_llm_lora.
+- C1b is done (kill rule triggered). Decide: (a) approve variant budget 14 -> 16 retroactively (C1b results are exploratory until then); (b) optional single cheap session to re-run xlmr_large with a stable recipe (lr 5e-6, longer warmup, or fp32) only if you want to close the encoder line cleanly; otherwise (c) go to C2 `c2_llm_lora` (Qwen2.5-7B 4-bit LoRA, ungated, `C2_CONFIRM=1`), as a comparison against mDeBERTa plain (EN CV .777/.750). Before any c1b model feeds a submission, fix RobustFitter (see rule-1 note).
 - Send the organizer question in docs/ORGANIZER_QUESTION.md (internal reversal under rule 1; submission limit). Not sent yet.
 
 ## Open questions and unverified items
