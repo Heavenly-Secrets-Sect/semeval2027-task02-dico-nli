@@ -205,7 +205,8 @@ case "$STAGE" in
     STEPS="$(PYTHONPATH=src python3 -m dico_nli.c3.run --list-steps --session "$SESSION")" || exit 3
     C3="$WORK/c3"; RC=0
     echo "HB c3_round session=$SESSION config=$C3_CONFIG steps=[$STEPS] ngpu=$NGPU hf_token=$([ -n "${HF_TOKEN:-}" ] && echo present || echo absent)"
-    PYTHONPATH=src python3 -m unittest tests.test_rule1 -q </dev/null > "$WORK/rule1_tests.log" 2>&1 \
+    # by file path: Kaggle's image ships another top-level 'tests' package that shadows ours (c3-r2 s10/s13 died here)
+    PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_rule1.py' -q </dev/null > "$WORK/rule1_tests.log" 2>&1 \
       || { cat "$WORK/rule1_tests.log" >&2; echo "SELF-SMOKE FAIL rule-1 tests" >&2; exit 5; }
     echo "SELF-SMOKE PASS rule-1 tests"
     for step in $STEPS; do
