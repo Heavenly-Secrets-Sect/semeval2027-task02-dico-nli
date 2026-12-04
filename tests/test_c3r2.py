@@ -25,7 +25,7 @@ class Config(unittest.TestCase):
         self.assertEqual(len(steps), len(set(steps)))
         self.assertGreaterEqual(len(CFG2["sessions"]), 8)
         for k, s in CFG2["sessions"].items():
-            self.assertLessEqual(s["est_gpu_h"] / 2 + 0.6, 6.0, f"session {k} too long")
+            self.assertLessEqual(s["est_gpu_h"] / 2 + 0.6, 10.0, f"session {k} too long")  # HARD_STOP = 10.25 h at budget 11.5
 
     def test_preregistered_arms_join_their_earlier_seeds(self):
         for t, name in ((1, "qwen7b_en_s7s99"), (2, "qwen7b_es_s7s99"), (3, "qwen7b_eu_s7s99")):
@@ -191,6 +191,8 @@ class Environment(unittest.TestCase):
         self.assertIn("tests.test_rule1", block)
         yml = (REPO / "kaggle-run.yml").read_text()
         self.assertIn("C3_CONFIG=configs/c3r2_round.json", yml)
+        self.assertIn("BUDGET_HOURS=11.5", yml)
+        self.assertRegex(yml, r"(?m)^budget_hours: 11\.5\b")
         n = int(re.search(r"^sessions:\s*(\d+)", yml, re.M).group(1))
         self.assertEqual(n, len(CFG2["sessions"]))
 
