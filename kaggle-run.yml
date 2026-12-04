@@ -1,6 +1,6 @@
 # Run manifest for the message-talisman Kaggle bot (see message-talisman/docs/kaggle-ci).
 notebook: dico-nli-ci        # dedicated CI slug; never reuse a hand-run notebook
-sessions: 13           # C3 round 2 (cycles.md C3 round 2, configs/c3r2_round.json): 1 noswap s7/99 + final_dry fp32 | 2-4 Qwen-7B QLoRA s7/99 EN/ES/EU | 5 Latxa-8B EU | 6 Aya-8B EU | 7-8 Mistral-7B EN/ES | 9-11 Llama-3.1-8B EN/ES/EU | 12 Qwen-14B EN | 13 Qwen-7B prompted zs/fs4 (prefill)
+sessions: [1, 2, 3, 4, 5, 6, 7]   # split: the bot allows at most 12 sessions per round
 accelerator: gpu       # 2 x Tesla T4
 internet: true         # clone the repo, pip (pinned requirements-c3.txt), download models
 budget_hours: 11.5     # bot max; Kaggle limit 12 h (a started session runs to the cap even at quota 0); HARD_STOP = start + 10.25 h, partial zip after every job, timeout at HARD_STOP + 30 min
