@@ -3,7 +3,8 @@
 Test files have opaque ids and no pair_id. The submission path therefore:
   - reads only instance_id, text1, text2 (+ text1_lang/text2_lang) from the test file (`read_test_rows`), never pair_id,
     reverse_pair_id, label, row order or any file property;
-  - predicts ONE instance per forward pass (batch 1: not even padding couples two instances);
+  - predicts ONE instance per forward pass (batch 1: not even padding couples two instances), in fp32 (autocast off; c3-r1
+    showed fp16 batched vs batch-1 flipping 6/660 labels, so both dry-run paths and the submission path are fp32);
   - writes `instance_id,label` in the file's own order (writing order is irrelevant to every prediction).
 Training (train or train+dev) may use pair links (c1.units). The plain head only: the anti arm is refused here.
 
@@ -24,6 +25,7 @@ from pathlib import Path
 from .. import data, harness
 from ..evalutil import score
 
+CLASSES_ = ["BACKWARD_ENTAILMENT", "EQUIVALENCE", "FORWARD_ENTAILMENT", "NEGATIVE_OTHER"]  # = c1.model.CLASSES (no torch import here)
 TEST_FIELDS = ("instance_id", "text1", "text2", "text1_lang", "text2_lang")
 FORBIDDEN_FIELDS = ("pair_id", "reverse_pair_id", "label")
 
@@ -79,11 +81,16 @@ System: mDeBERTa-v3-base (microsoft/mdeberta-v3-base) fine-tuned as a 4-way clas
 "[CLS] text1 [SEP] text2"; one model per track; {seeds} seeds, probabilities averaged per instance.
 Training data: DiCo-NLI final_data train + dev of the same track only (no PhrasIS, no other external data); training-only swap
 augmentation (each training pair is also shown in the reversed order with the reversed label).
-Hyper-parameters: lr 2e-5, 4 epochs, batch 16 pairs, max length 64, warmup 10%, weight decay 0.01, fp16 autocast.
-Prediction: every instance is predicted independently from its own two phrases, one instance per forward pass. No instance id,
+Hyper-parameters: lr 2e-5, 4 epochs, batch 16 pairs, max length 64, warmup 10%, weight decay 0.01, fp16 autocast in training.
+Prediction: fp32; every instance is predicted independently from its own two phrases, one instance per forward pass. No instance id,
 pair id, row order, file property, reversed counterpart, or prediction of another track is used (Codabench rule 1).
 Code: available on request.
 """
+
+
+def fp32(cfg: dict) -> dict:
+    """Prediction config of the submission path: autocast off (fp32 compute; training keeps its own setting)."""
+    return dict(cfg, autocast=False)
 
 
 def dry_run_track(t: int, root: Path, out: Path, cfg: dict, seed: int, device: str, budget: harness.Budget | None = None) -> dict | None:
@@ -103,9 +110,10 @@ def dry_run_track(t: int, root: Path, out: Path, cfg: dict, seed: int, device: s
     t0 = time.time()
     fit_seed = seed * 100  # = the C1/C1b official-dev job seed for this training seed
     model, tok = c1run.train_model(train, cfg, "plain", 0.0, fit_seed, device)
-    batched = c1run.predict_proba(model, tok, dev, cfg, device)                     # (a) usual path, original rows
+    pcfg = fp32(cfg)
+    batched = c1run.predict_proba(model, tok, dev, pcfg, device)                     # (a) usual path, original rows (fp32)
     blind, back = make_blind(dev, seed=fit_seed + t)
-    single = predict_test(lambda a, b: c1run.predict_proba(model, tok, [{"text1": a, "text2": b}], cfg, device, batch=1)[0], blind)  # (b)
+    single = predict_test(lambda a, b: c1run.predict_proba(model, tok, [{"text1": a, "text2": b}], pcfg, device, batch=1)[0], blind)  # (b)
     c1run.free(model, device)
     secs = time.time() - t0
     pa = {r["instance_id"]: p for r, p in zip(dev, batched)}
@@ -121,7 +129,7 @@ def dry_run_track(t: int, root: Path, out: Path, cfg: dict, seed: int, device: s
     rec = dict(track=t, seed=seed, fit_seed=fit_seed, n=len(dev), seconds=round(secs, 1), agreement=round(agree, 5), max_abs_prob_diff=round(maxdiff, 6),
                n_validated=n_valid, scores_batched=score(root, ref, {i: lab(p) for i, p in pa.items()}),
                scores_blind_single=score(root, ref, {i: lab(p) for i, p in pb.items()}), sub_blind_rows=sum(1 for _ in sub_blind.open()) - 1,
-               model=cfg["model"], ok=bool(agree >= 0.995 and n_valid == len(dev)))
+               model=cfg["model"], predict_dtype="fp32", ok=bool(agree >= 0.995 and n_valid == len(dev)))
     d.mkdir(parents=True, exist_ok=True)
     tmp = d / "check.tmp"; tmp.write_text(json.dumps(rec, indent=2)); tmp.replace(d / "check.json")
     if budget is not None:
@@ -149,10 +157,17 @@ def run(st: dict, cfg: dict, root: Path, out: Path, shard: str = "0/1", smoke: b
         dev = data.read_rows(data.split_path(root, "dev", 1))[:30]
         model, tok = c1run.train_model(train, cfg, "plain", 0.0, 1, device, max_steps=2)
         blind, back = make_blind(dev, 1)
-        p = predict_test(lambda a, b: c1run.predict_proba(model, tok, [{"text1": a, "text2": b}], cfg, device, batch=1)[0], blind)
+        p = predict_test(lambda a, b: c1run.predict_proba(model, tok, [{"text1": a, "text2": b}], fp32(cfg), device, batch=1)[0], blind)
+        pb = c1run.predict_proba(model, tok, [{"text1": r["text1"], "text2": r["text2"]} for r in blind], fp32(cfg), device)
         c1run.free(model, device)
-        ok = len(p) == len(dev) and all(abs(sum(x) - 1) < 1e-3 for x in p) and set(back.values()) == {r["instance_id"] for r in dev}
-        (out / "smoke_ok.txt").write_text(f"{ok}\n")
+        maxdiff = max(abs(float(x) - float(y)) for a_, b_ in zip(p, pb) for x, y in zip(a_, b_))
+        # rule-1 / determinism check: fp32 batch-1 equals fp32 batched (padding must not couple instances)
+        ok = (len(p) == len(dev) and all(abs(sum(x) - 1) < 1e-3 for x in p) and set(back.values()) == {r["instance_id"] for r in dev}
+              and maxdiff < 1e-3)
+        sub = write_submission(out / "smoke_submission.csv", [back[r["instance_id"]] for r in blind],
+                               [CLASSES_[max(range(4), key=lambda i: x[i])] for x in p])
+        print(f"FINAL_DRY SMOKE {'PASS' if ok else 'FAIL'} fp32 batch1-vs-batched maxdiff={maxdiff:.2e} rows={len(p)} sub={sub.name}", flush=True)
+        (out / "smoke_ok.txt").write_text(json.dumps(dict(ok=ok, maxdiff=maxdiff)) + "\n")
         return 0 if ok else 5
     si, sn = (int(x) for x in shard.split("/"))
     budget = harness.Budget(harness.env_hard_stop(), st.get("prior_sec_per_row", 0.0))

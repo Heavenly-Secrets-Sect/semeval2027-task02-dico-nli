@@ -129,9 +129,16 @@ class Guard(unittest.TestCase):
         self.assertEqual(len(calls["train"]), 1)
         E, calls = self.engine(["collapse", "collapse"])
         g = guard.Guarded(lambda cfg: E(), holdout_frac=0.1)
-        g(tr, [dict(text1="x", text2="y")] * 3, dict(lr=1, micro_batch=8), "plain", 0.0, 1, "cuda")
+        with self.assertRaises(guard.TrainingFailed):  # C3-r2 hardening: FAILED_TRAINING is not a result
+            g(tr, [dict(text1="x", text2="y")] * 3, dict(lr=1, micro_batch=8), "plain", 0.0, 1, "cuda")
         self.assertEqual(len(calls["train"]), 2)
-        self.assertTrue(g.last_info["val_failed"])
+        self.assertEqual(calls["proba"], 2)  # the evaluated rows were never predicted
+
+    def test_loss_not_falling_triggers_retry(self):
+        self.assertFalse(guard.loss_ok(dict(loss_first=1.4, loss_last=1.3)))
+        self.assertFalse(guard.loss_ok(dict(loss_first=1.4, loss_last=float("nan"))))
+        self.assertTrue(guard.loss_ok(dict(loss_first=1.4, loss_last=0.5)))
+        self.assertTrue(guard.loss_ok(dict(steps=2)))
 
     def test_oom_halves_micro_batch_and_persists(self):
         E, calls = self.engine([RuntimeError("CUDA out of memory"), "ok", "ok"])

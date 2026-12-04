@@ -15,7 +15,7 @@ import time
 import numpy as np
 
 from ..c1.units import flip, training_units
-from .prompt import CLASSES, LETTERS, SYSTEM, build_user, chat_messages, clip_phrase, plain_prompt
+from .prompt import CLASSES, LETTERS, PREFILL, SYSTEM, build_user, chat_messages, clip_phrase, plain_prompt
 
 
 class LoraEngine:
@@ -43,6 +43,10 @@ class LoraEngine:
             p.requires_grad_(False)
         assert self.base.lm_head.weight.dtype in (torch.float16, torch.float32), "lm_head is quantised: cannot read the letter rows"
         self.letter_ids = self._letter_ids()
+        # prompted rows only (cfg answer_prefill): the class logit = logsumexp over the letter's token variants ("A", " A")
+        self.prefill = PREFILL if cfg.get("answer_prefill") else ""
+        self.variant_ids = self._variant_ids() if self.prefill else None
+        self.logit_scale = float(getattr(self.base.config, "logit_scale", None) or 1.0)  # Cohere/Aya scale their logits
         if cfg.get("slim_head") and not getattr(self.base.config, "tie_word_embeddings", False):
             self._slim_head()  # keep only the 4 letter rows of lm_head (frees vocab x hidden fp16; needed for 14B on a T4)
         self.template_mode = "chat"
@@ -68,7 +72,8 @@ class LoraEngine:
         if getattr(self.tok, "chat_template", None):
             for merge_system in (False, True):  # some templates (e.g. older Mistral) reject a system turn: merge it into the first user turn
                 try:
-                    pre = self.tok.apply_chat_template(chat_messages(exemplars, merge_system=merge_system), tokenize=False, add_generation_prompt=True)
+                    pre = self.tok.apply_chat_template(chat_messages(exemplars, merge_system=merge_system, prefill=self.prefill),
+                                                       tokenize=False, add_generation_prompt=True) + self.prefill
                 except Exception as e:  # noqa: BLE001
                     print(f"chat template refused (merge_system={merge_system}): {e!r}", flush=True)
                     continue
@@ -79,6 +84,46 @@ class LoraEngine:
             self.prefix, self.template_mode = plain_prompt(exemplars), "plain"
             print("FALLBACK: no usable chat template; plain-text prompt", flush=True)
         assert "@@PH@@" in self.prefix
+
+    def _variant_ids(self) -> list[list[int]]:
+        out = []
+        for c in LETTERS:
+            v = {self.tok.encode(" " + c, add_special_tokens=False)[-1]}
+            e = self.tok.encode(c, add_special_tokens=False)
+            if len(e) == 1:
+                v.add(e[0])
+            out.append(sorted(v))
+        flat = [i for v in out for i in v]
+        assert len(flat) == len(set(flat)), out
+        return out
+
+    def _last_hidden(self, units):
+        torch = self.torch
+        enc = self._encode(units)
+        mask = enc["attention_mask"]
+        pos = (mask.cumsum(-1) - 1).clamp(min=0)  # left padding must not shift positions
+        self.tokens_seen += int(mask.numel())
+        inner = self.model.base_model.model if self.model is not None else self.base  # CausalLM (under peft when an adapter is attached)
+        with torch.autocast("cuda", dtype=torch.float16):
+            h = inner.model(input_ids=enc["input_ids"], attention_mask=mask, position_ids=pos).last_hidden_state[:, -1]
+        return h, inner
+
+    def answer_mass(self, rows, bs: int = 4) -> float | None:
+        """Mean full-vocabulary probability mass on the valid answer tokens at the answer position (None if lm_head is slimmed).
+        Prompted rows must have >= 0.5 (hardening brief rule 6); c3-r1 read the letter without checking this."""
+        torch = self.torch
+        if self.cfg.get("slim_head"):
+            return None
+        valid = [i for v in self.variant_ids for i in v] if self.variant_ids else list(self.letter_ids)
+        masses = []
+        (self.model if self.model is not None else self.base).eval()
+        with torch.no_grad():
+            for i in range(0, len(rows), bs):
+                h, inner = self._last_hidden([(r["text1"], r["text2"]) for r in rows[i:i + bs]])
+                z = (inner.lm_head(h.to(inner.lm_head.weight.dtype)).float()) * self.logit_scale
+                lp = torch.log_softmax(z, -1)
+                masses += lp[:, valid].exp().sum(-1).cpu().tolist()
+        return float(np.mean(masses)) if masses else None
 
     def _letter_ids(self) -> list[int]:
         ids = []
@@ -143,15 +188,16 @@ class LoraEngine:
 
     def _logits(self, units: list[tuple[str, str]]):
         torch = self.torch
-        enc = self._encode(units)
-        mask = enc["attention_mask"]
-        pos = (mask.cumsum(-1) - 1).clamp(min=0)  # left padding must not shift positions
-        self.tokens_seen += int(mask.numel())
-        inner = self.model.base_model.model if self.model is not None else self.base  # CausalLM (under peft when an adapter is attached)
-        with torch.autocast("cuda", dtype=torch.float16):
-            h = inner.model(input_ids=enc["input_ids"], attention_mask=mask, position_ids=pos).last_hidden_state[:, -1]
+        h, inner = self._last_hidden(units)
+        if self.variant_ids:  # prompted rows: logsumexp over each letter's token variants
+            flat = [i for v in self.variant_ids for i in v]
+            z = (h.float() @ inner.lm_head.weight[flat].float().T) * self.logit_scale
+            cols, k = [], 0
+            for v in self.variant_ids:
+                cols.append(torch.logsumexp(z[:, k:k + len(v)], -1)); k += len(v)
+            return torch.stack(cols, -1)
         w = inner.lm_head.weight[self.letter_ids]
-        return h.float() @ w.float().T
+        return (h.float() @ w.float().T) * self.logit_scale  # logit_scale = 1 for Qwen/Llama/Mistral (C2 numerics unchanged)
 
     # ------------------------------------------------------------------ train / predict
     def train(self, fit_rows, cfg, seed, lr_scale, micro):

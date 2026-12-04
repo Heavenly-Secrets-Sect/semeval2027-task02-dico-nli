@@ -31,12 +31,20 @@ def clip_phrase(tok_encode, text: str, max_tokens: int) -> str:
     return text[: max(1, int(len(text) * max_tokens / n))]
 
 
-def chat_messages(exemplars: list[tuple[str, str, str]] = (), merge_system: bool = False) -> list[dict]:
+PREFILL = "Answer:"  # prompted rows (C3-r2): the assistant turn is prefilled with this; the letter follows as " A".." D"
+
+
+def answer_text(lab: str, prefill: str = "") -> str:
+    return f"{prefill} {LETTERS[CLASSES.index(lab)]}" if prefill else LETTERS[CLASSES.index(lab)]
+
+
+def chat_messages(exemplars: list[tuple[str, str, str]] = (), merge_system: bool = False, prefill: str = "") -> list[dict]:
     """System legend, then (optional) fixed few-shot exemplars as user/assistant turns, then the query turn placeholder @@PH@@.
-    Exemplars come from TRAINING rows only and are the same for every evaluated instance (rule 1)."""
+    Exemplars come from TRAINING rows only and are the same for every evaluated instance (rule 1). With `prefill`, exemplar
+    answers read "Answer: B" (the query's assistant turn is prefilled with "Answer:" by the engine)."""
     turns = []
     for t1, t2, lab in exemplars:
-        turns += [{"role": "user", "content": build_user(t1, t2)}, {"role": "assistant", "content": LETTERS[CLASSES.index(lab)]}]
+        turns += [{"role": "user", "content": build_user(t1, t2)}, {"role": "assistant", "content": answer_text(lab, prefill)}]
     turns.append({"role": "user", "content": "@@PH@@"})
     if merge_system:
         turns[0] = dict(turns[0], content=SYSTEM + "\n\n" + turns[0]["content"])

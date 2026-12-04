@@ -51,10 +51,35 @@ def smoke_candidate(st: dict, idx: int, root: Path, out: Path) -> int:
                         mixed_seeds=list(st["mixed_seeds"]), folds=None, no_dev_check=False, shard="0/1", device="auto", allow_cpu=False,
                         smoke=True, root=root, out=d, order="seed", deadline=None)
     fitter = Guarded(lambda c: LoraEngine(c), holdout_frac=cfg["holdout_frac"], floor=cfg["holdout_floor_wf1"])
-    rc = c1run.run_jobs(a, cfg, fitter=fitter)
+    # the 2 smoke steps run in TRAIN mode on the LONGEST training rows at the real micro-batch (worst-case memory/length)
+    rc = c1run.run_jobs(a, cfg, fitter=longest_rows(fitter))
     if rc == 0 and fitter.engine is not None:
         (d / "template.txt").write_text(f"{fitter.engine.template_mode}\n")
     return rc
+
+
+SMOKE_ROWS = 64
+
+
+def longest_rows(fitter, n: int = SMOKE_ROWS):
+    """Smoke wrapper: train on the n training rows with the longest phrase pairs (whole pair_id groups kept by the units builder)."""
+    def f(train, test, *args, **kw):
+        keep = sorted(train, key=lambda r: -(len(r["text1"]) + len(r["text2"])))[:n]
+        return fitter(keep, test, *args, **kw)
+    return _Proxy(f, fitter)
+
+
+class _Proxy:
+    """Callable that exposes the wrapped fitter's last_info / engine (run_jobs reads last_info)."""
+    def __init__(self, fn, inner):
+        self._fn, self._inner = fn, inner
+
+    def __call__(self, *a, **kw):
+        return self._fn(*a, **kw)
+
+    @property
+    def last_info(self):
+        return getattr(self._inner, "last_info", {})
 
 
 def smoke(st: dict, root: Path, out: Path, ngpu: int = 2) -> int:
@@ -62,14 +87,14 @@ def smoke(st: dict, root: Path, out: Path, ngpu: int = 2) -> int:
     res_path = out / "resolved.json"
     if res_path.exists():
         print(f"resolved already: {res_path.read_text()}", flush=True)
-        return 0 if not json.loads(res_path.read_text()).get("skip") else (0 if st.get("skip_ok") else 5)
+        return 0 if not json.loads(res_path.read_text()).get("skip") else 5
     tried = []
     for i, cand in enumerate(st["candidates"]):
         if cand.get("gated") and not os.environ.get("HF_TOKEN"):
             print(f"FALLBACK: gated candidate {cand['model']} skipped (no HF_TOKEN in this session)", flush=True)
             tried.append(dict(model=cand["model"], error="gated, no HF_TOKEN")); continue
         t0 = time.time()
-        r = subprocess.run([sys.executable, "-m", "dico_nli.c3.run", "--step", st["name"], "--smoke-candidate", str(i), "--root", str(root), "--out", str(out)],
+        r = subprocess.run([sys.executable, "-m", "dico_nli.c3.run", "--step", st["name"], "--smoke-candidate", str(i), "--root", str(root), "--out", str(out.parent)],  # child appends the step name itself (c3-r1 bug)
                            env=dict(os.environ, CUDA_VISIBLE_DEVICES="0"), stdin=subprocess.DEVNULL)
         d = out / f"smoke_{cand['arm_id']}"
         ok = r.returncode == 0
@@ -97,13 +122,13 @@ def smoke(st: dict, root: Path, out: Path, ngpu: int = 2) -> int:
         res_path.write_text(json.dumps(info, indent=2))
         if info["skip"]:
             (out / "SKIPPED.txt").write_text(info["reason"] + "\n")
-            return 0 if st.get("skip_ok") else 5
+            return 0 if st.get("skip_ok") else 5  # fit-check skip only; run_kaggle.sh still counts a SKIPPED step as a failure (rc 6)
         return 0
     info = dict(skip=True, tried=tried, reason="no candidate passed the smoke gate")
     res_path.write_text(json.dumps(info, indent=2))
     (out / "SKIPPED.txt").write_text(info["reason"] + "\n")
     print(f"SMOKE GATE FAILED for every candidate of {st['name']}: {tried}", flush=True)
-    return 0 if st.get("skip_ok") else 5
+    return 5  # never exit 0 when nothing can run (c3-r1 s7 reported 'done' with 0 jobs)
 
 
 def resolved(st: dict, out: Path) -> dict | None:
@@ -118,7 +143,7 @@ def run(st: dict, root: Path, out: Path, shard: str = "0/1") -> int:
     info = resolved(st, out)
     if info is None:
         print(f"{st['name']}: no resolved candidate (smoke gate failed or skipped); nothing to run", flush=True)
-        return 0 if st.get("skip_ok") else 5
+        return 5
     cand = st["candidates"][info["candidate_index"]]
     cfg = plan.llm_cfg(st, cand)
     from ..c2_llm_lora.engine import LoraEngine

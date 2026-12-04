@@ -191,39 +191,50 @@ case "$STAGE" in
     [ $RC -eq 0 ] || { echo "c2_llm_lora: failed jobs, partial results" >&2; exit 6; }
     ;;
   c3_round)
-    # C3 (tag c3-r1; smoke round c3-r0 = C3_SMOKE_ONLY=1). Session k -> steps in configs/c3_round.json (cycles.md C3).
-    # Every step has a smoke gate (minutes); a failed gate skips that step loudly; all gates failed -> exit 5.
-    c1_install; task_data
+    # C3. c3-r1: C3_CONFIG unset (configs/c3_round.json, already run). c3-r2: C3_CONFIG=configs/c3r2_round.json, pinned env,
+    # every session first SELF-SMOKES each of its steps end to end (load -> 2 train steps in train mode on the longest rows at the
+    # real micro-batch -> predict -> official scorer -> rule-1 checks -> partial zip) and exits 5 within minutes on ANY failure.
+    export C3_CONFIG="${C3_CONFIG:-configs/c3_round.json}"
+    if [ "$C3_CONFIG" = "configs/c3_round.json" ]; then c1_install; else
+      pip install -q -r requirements-c3.txt 2>&1 | tee "$WORK/pip_install.log"   # pipefail: a failed install stops the session
+      pip freeze > "$WORK/pip_freeze.txt"
+    fi
+    task_data
     export HF_HOME="${HF_HOME:-${WORK%/}_hf}"   # model caches OUTSIDE $WORK (never in a result zip)
     case "$SESSION" in ''|*[!0-9]*) echo "session must be an integer" >&2; exit 3 ;; esac
     STEPS="$(PYTHONPATH=src python3 -m dico_nli.c3.run --list-steps --session "$SESSION")" || exit 3
-    C3="$WORK/c3"; RC=0; GOOD=""
-    echo "HB c3_round session=$SESSION steps=[$STEPS] ngpu=$NGPU hf_token=$([ -n "${HF_TOKEN:-}" ] && echo present || echo absent)"
+    C3="$WORK/c3"; RC=0
+    echo "HB c3_round session=$SESSION config=$C3_CONFIG steps=[$STEPS] ngpu=$NGPU hf_token=$([ -n "${HF_TOKEN:-}" ] && echo present || echo absent)"
+    PYTHONPATH=src python3 -m unittest tests.test_rule1 -q </dev/null > "$WORK/rule1_tests.log" 2>&1 \
+      || { cat "$WORK/rule1_tests.log" >&2; echo "SELF-SMOKE FAIL rule-1 tests" >&2; exit 5; }
+    echo "SELF-SMOKE PASS rule-1 tests"
     for step in $STEPS; do
-      echo "HB smoke gate $step start elapsed=$(( ($(date +%s) - SESSION_T0) / 60 )) min"
-      if CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src python3 -m dico_nli.c3.run --step "$step" --smoke --root "$ROOT" --out "$C3" --ngpu "$NGPU" </dev/null; then
-        if [ -d "$C3/smoke/$step/jobs" ] && ! PYTHONPATH=src python3 -m dico_nli.c1b.check_smoke "$C3/smoke/$step" </dev/null; then
-          echo "SMOKE GATE FAILED (output check) for $step: step skipped" >&2; continue
-        fi
-        if [ -f "$C3/$step/SKIPPED.txt" ]; then echo "STEP SKIPPED $step: $(cat "$C3/$step/SKIPPED.txt")" >&2; continue; fi
-        GOOD="$GOOD $step"
-      else
-        echo "SMOKE GATE FAILED for $step: step skipped" >&2; RC=1
+      echo "HB self-smoke $step start elapsed=$(( ($(date +%s) - SESSION_T0) / 60 )) min"
+      if ! CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src python3 -m dico_nli.c3.run --step "$step" --smoke --root "$ROOT" --out "$C3" --ngpu "$NGPU" </dev/null; then
+        echo "SELF-SMOKE FAIL $step" >&2; exit 5
       fi
+      if [ -d "$C3/smoke/$step/jobs" ] && ! PYTHONPATH=src python3 -m dico_nli.c1b.check_smoke "$C3/smoke/$step" </dev/null; then
+        echo "SELF-SMOKE FAIL $step (output check)" >&2; exit 5
+      fi
+      if [ -f "$C3/$step/SKIPPED.txt" ]; then echo "SELF-SMOKE FAIL $step: SKIPPED $(cat "$C3/$step/SKIPPED.txt")" >&2; exit 5; fi
+      PYTHONPATH=src python3 -m dico_nli.harness snapshot || { echo "SELF-SMOKE FAIL $step (partial zip)" >&2; exit 5; }
+      echo "SELF-SMOKE PASS $step elapsed=$(( ($(date +%s) - SESSION_T0) / 60 )) min"
     done
     unset HF_TOKEN || true            # every model is in the cache now; workers never see the token
     export HF_HUB_OFFLINE=1
-    [ -n "$GOOD$(ls "$C3"/*/SKIPPED.txt 2>/dev/null)" ] || { echo "SMOKE GATE FAILED for every step" >&2; exit 5; }
-    if [ "${C3_SMOKE_ONLY:-0}" = "1" ]; then info "smoke_only steps_ok=[$GOOD]"; [ $RC -eq 0 ] || exit 5; exit 0; fi
-    for step in $GOOD; do
+    if [ "${C3_SMOKE_ONLY:-0}" = "1" ]; then info "smoke_only steps=[$STEPS]"; exit 0; fi
+    for step in $STEPS; do
       echo "HB step $step start elapsed=$(( ($(date +%s) - SESSION_T0) / 60 )) min to_hard_stop=$(( (HARD_STOP - $(date +%s)) / 60 )) min"
       par dico_nli.c3.run --step "$step" --root "$ROOT" --out "$C3" || RC=1
       PYTHONPATH=src python3 -m dico_nli.c3.run --step "$step" --mode aggregate --root "$ROOT" --out "$C3" </dev/null || RC=1
+      if [ -z "$(ls "$C3/$step"/jobs/*/*.json "$C3/$step"/track*/check.json 2>/dev/null | head -1)" ]; then
+        echo "STEP $step produced NO result" >&2; RC=1     # never 'done' when nothing ran
+      fi
       PYTHONPATH=src python3 -m dico_nli.harness snapshot || true
       echo "HB step $step end elapsed=$(( ($(date +%s) - SESSION_T0) / 60 )) min"
     done
-    info "steps=[$STEPS] ok=[$GOOD]"
-    [ $RC -eq 0 ] || { echo "c3_round: a smoke gate or some jobs failed; finished results are valid" >&2; exit 6; }
+    info "config=$C3_CONFIG steps=[$STEPS]"
+    [ $RC -eq 0 ] || { echo "c3_round: some jobs failed or a step produced nothing; finished results are valid" >&2; exit 6; }
     ;;
   *)
     echo "unknown STAGE=$STAGE" >&2; exit 3 ;;

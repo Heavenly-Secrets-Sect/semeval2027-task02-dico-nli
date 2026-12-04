@@ -1,0 +1,11 @@
+# C3 round 2 (c3_round stage, C3_CONFIG=configs/c3r2_round.json): EXACT pins, never `pip install -U` (hardening brief rule 2).
+# Source: the c3-r1 sessions resolved `transformers>=4.44,<5` etc. and pulled huggingface-hub 0.36.2 (pip log in the c3-r1 zips);
+# the other versions were not logged (pip -q), so these are the 4.57-line versions they are compatible with. Each session logs
+# `pip freeze` to pip_freeze.txt in its zip and its self-smoke exercises every dependent code path before the real work.
+# torch, numpy, scipy, scikit-learn, protobuf: Kaggle image (not installed here).
+transformers==4.57.1
+huggingface-hub==0.36.2
+accelerate==1.10.1
+peft==0.17.1
+bitsandbytes==0.48.1
+sentencepiece==0.2.1

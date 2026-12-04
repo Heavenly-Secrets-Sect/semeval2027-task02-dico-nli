@@ -1,0 +1,64 @@
+{
+  "_doc": "C3 round 2 (tag c3-r2; no separate r0 release: every session starts with an end-to-end self-smoke of every one of its steps and exits non-zero within minutes on any failure). Run line: STAGE=c3_round C3_CONFIG=configs/c3r2_round.json bash run_kaggle.sh {session}. One step per (family, track) where possible; sessions <= ~5.5 h wall. No fallbacks: a failed gate fails the session. Arm ids immutable; llm_lora = the C2 Qwen2.5-7B QLoRA arm (seeds 7/99 complete its 5 seeds on identical folds). See cycles.md C3 round 2.",
+  "seeds": [42, 123, 2024],
+  "sessions": {
+    "1": {"name": "PRE-REGISTERED plain_noswap seeds 7/99 + fp32 test-pipeline dry run", "steps": ["noswap_s7s99", "final_dry"], "est_gpu_h": 1.2},
+    "2": {"name": "PRE-REGISTERED ensemble component: Qwen2.5-7B QLoRA seeds 7/99 EN", "steps": ["qwen7b_en_s7s99"], "est_gpu_h": 3.7},
+    "3": {"name": "PRE-REGISTERED ensemble component: Qwen2.5-7B QLoRA seeds 7/99 ES", "steps": ["qwen7b_es_s7s99"], "est_gpu_h": 6.0},
+    "4": {"name": "PRE-REGISTERED ensemble component: Qwen2.5-7B QLoRA seeds 7/99 EU", "steps": ["qwen7b_eu_s7s99"], "est_gpu_h": 5.1},
+    "5": {"name": "Latxa-Llama-3.1-8B-Instruct QLoRA EU", "steps": ["latxa8b_eu"], "est_gpu_h": 8.5},
+    "6": {"name": "Aya-Expanse-8B QLoRA EU (gated)", "steps": ["aya8b_eu"], "est_gpu_h": 9.3},
+    "7": {"name": "Mistral-7B-Instruct-v0.3 QLoRA EN", "steps": ["mistral7b_en"], "est_gpu_h": 5.6},
+    "8": {"name": "Mistral-7B-Instruct-v0.3 QLoRA ES", "steps": ["mistral7b_es"], "est_gpu_h": 9.1},
+    "9": {"name": "Llama-3.1-8B-Instruct QLoRA EN (gated)", "steps": ["llama8b_en"], "est_gpu_h": 6.1},
+    "10": {"name": "Llama-3.1-8B-Instruct QLoRA ES (gated)", "steps": ["llama8b_es"], "est_gpu_h": 10.0},
+    "11": {"name": "Llama-3.1-8B-Instruct QLoRA EU (gated)", "steps": ["llama8b_eu"], "est_gpu_h": 8.5},
+    "12": {"name": "Qwen2.5-14B-Instruct QLoRA EN seed 42 (scale)", "steps": ["qwen14b_en"], "est_gpu_h": 4.1},
+    "13": {"name": "Qwen2.5-7B prompted zero-/4-shot, answer prefill + mass check", "steps": ["icl_zs_pf", "icl_fs4_pf"], "est_gpu_h": 4.8}
+  },
+  "steps": {
+    "noswap_s7s99": {
+      "kind": "enc", "arm": "plain", "arm_id": "plain_noswap", "tracks": [1, 2, 3], "seeds": [7, 99],
+      "overrides": {"swap_aug": false}, "guard": "train_loss", "fail_on_collapse": true, "prior_sec_per_row": 0.032,
+      "note": "PRE-REGISTERED (cycles.md C3 round 2): same config as c3-r1 plain_noswap; seeds 7/99 complete 5 seeds on identical folds. Training-loss guard: one fp32 retry, then FAILED_TRAINING (never seen on mDeBERTa)."
+    },
+    "final_dry": {
+      "kind": "final_dry", "tracks": [1, 2, 3, 4], "seed": 42, "prior_sec_per_row": 0.035,
+      "note": "Rerun with fp32 prediction on both paths (c3-r1: fp16 padding numerics flipped 6/660 ES labels). Gate unchanged: agreement >= .995 and clean validator on 4 tracks."
+    },
+    "qwen7b_en_s7s99": {"kind": "llm", "tracks": [1], "seeds": [7, 99], "prefix": "c2",
+      "candidates": [{"arm_id": "llm_lora", "model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4", "prior_sec_per_row": 0.45}]},
+    "qwen7b_es_s7s99": {"kind": "llm", "tracks": [2], "seeds": [7, 99], "prefix": "c2",
+      "candidates": [{"arm_id": "llm_lora", "model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4", "prior_sec_per_row": 0.70}]},
+    "qwen7b_eu_s7s99": {"kind": "llm", "tracks": [3], "seeds": [7, 99], "prefix": "c2",
+      "candidates": [{"arm_id": "llm_lora", "model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4", "prior_sec_per_row": 0.60}]},
+    "latxa8b_eu": {"kind": "llm", "tracks": [3],
+      "candidates": [{"arm_id": "latxa8b_lora", "model": "HiTZ/Latxa-Llama-3.1-8B-Instruct", "quant": "nf4", "prior_sec_per_row": 0.65}]},
+    "aya8b_eu": {"kind": "llm", "tracks": [3],
+      "candidates": [{"arm_id": "aya8b_lora", "model": "CohereLabs/aya-expanse-8b", "quant": "nf4", "gated": true, "prior_sec_per_row": 0.70}],
+      "note": "256k vocabulary: the readout multiplies only the 4 letter rows (no full-vocab logits in training); logit_scale applied."},
+    "mistral7b_en": {"kind": "llm", "tracks": [1],
+      "candidates": [{"arm_id": "mistral7b_lora", "model": "mistralai/Mistral-7B-Instruct-v0.3", "quant": "nf4", "prior_sec_per_row": 0.45}]},
+    "mistral7b_es": {"kind": "llm", "tracks": [2],
+      "candidates": [{"arm_id": "mistral7b_lora", "model": "mistralai/Mistral-7B-Instruct-v0.3", "quant": "nf4", "prior_sec_per_row": 0.70}]},
+    "llama8b_en": {"kind": "llm", "tracks": [1],
+      "candidates": [{"arm_id": "llama31_8b_lora", "model": "meta-llama/Llama-3.1-8B-Instruct", "quant": "nf4", "gated": true, "prior_sec_per_row": 0.48}]},
+    "llama8b_es": {"kind": "llm", "tracks": [2],
+      "candidates": [{"arm_id": "llama31_8b_lora", "model": "meta-llama/Llama-3.1-8B-Instruct", "quant": "nf4", "gated": true, "prior_sec_per_row": 0.75}]},
+    "llama8b_eu": {"kind": "llm", "tracks": [3],
+      "candidates": [{"arm_id": "llama31_8b_lora", "model": "meta-llama/Llama-3.1-8B-Instruct", "quant": "nf4", "gated": true, "prior_sec_per_row": 0.65}]},
+    "qwen14b_en": {"kind": "llm", "tracks": [1], "seeds": [42], "fit_check": true,
+      "candidates": [{"arm_id": "qwen14b_lora", "model": "Qwen/Qwen2.5-14B-Instruct", "quant": "nf4", "overrides": {"micro_batch": 4, "slim_head": true}, "prior_sec_per_row": 0.85}],
+      "note": "Scale row, 1 seed. If the projected time does not fit before HARD_STOP the step is SKIPPED and the session exits non-zero (no silent skip)."},
+    "icl_zs_pf": {
+      "kind": "icl", "arm_id": "qwen7b_zs_pf", "k": 0, "tracks": [1, 2, 3, 4], "model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4",
+      "overrides": {"answer_prefill": true}, "chunk": 1000, "prior_sec_per_row": 0.15,
+      "note": "Fixed c3-r1 qwen7b_zs: assistant turn prefilled with 'Answer:', class logit = logsumexp over the letter variants ('A', ' A'), smoke and every job fail if the full-vocabulary mass on valid answer tokens < 0.5."
+    },
+    "icl_fs4_pf": {
+      "kind": "icl", "arm_id": "qwen7b_fs4_pf", "k": 4, "tracks": [1, 2, 3, 4], "mixed_seeds": [42], "model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4",
+      "overrides": {"answer_prefill": true}, "prior_sec_per_row": 0.30,
+      "note": "Fixed c3-r1 qwen7b_fs4 (same exemplar rule); exemplar answers read 'Answer: X'."
+    }
+  }
+}

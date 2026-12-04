@@ -217,7 +217,7 @@ class LLM(unittest.TestCase):
             self.assertIsNone(llm.resolved(st, Path(d)))
             (Path(d) / "resolved.json").write_text(json.dumps(dict(skip=True)))
             self.assertIsNone(llm.resolved(st, Path(d)))
-            self.assertEqual(llm.run(st, Path(d), Path(d)), 0)  # skip_ok step: nothing to run, exit 0
+            self.assertEqual(llm.run(st, Path(d), Path(d)), 5)  # c3-r2: nothing to run is a failure, even with skip_ok
 
 
 if __name__ == "__main__":

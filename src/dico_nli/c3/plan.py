@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-CONFIG = ROOT / "configs" / "c3_round.json"
+CONFIG = ROOT / os.environ.get("C3_CONFIG", "configs/c3_round.json")  # c3-r2: C3_CONFIG=configs/c3r2_round.json
 ENC_BASE = ROOT / "configs" / "c1_encoder_mdeberta.json"
 LLM_BASE = ROOT / "configs" / "c2_llm_lora_qwen25_7b.json"
 ARM_ID = re.compile(r"^[a-z0-9][a-z0-9_.\-]*$")
@@ -57,6 +58,7 @@ def llm_cfg(st: dict, cand: dict | None = None) -> dict:
     if cand is None:
         cand = {"model": st.get("model", cfg["model"]), "quant": st.get("quant", cfg["quant"]), "prior_sec_per_row": st.get("prior_sec_per_row", 0.0)}
     cfg["model"], cfg["quant"] = cand["model"], cand["quant"]
+    cfg.update(st.get("overrides", {}) if st["kind"] == "icl" else {})  # icl: e.g. answer_prefill
     cfg.update(cand.get("overrides", {}))
     cfg["prior_sec_per_row"] = cand.get("prior_sec_per_row", st.get("prior_sec_per_row", 0.0))
     return cfg
@@ -79,3 +81,4 @@ def validate(cfg: dict) -> list[str]:
                 errs.append(f"arm id {a} used by {seen[a][0]} and {name} on overlapping tracks")
             seen.setdefault(a, (name, st["tracks"]))
     return errs
+

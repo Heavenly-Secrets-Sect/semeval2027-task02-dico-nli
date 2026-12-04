@@ -1,11 +1,11 @@
 # Run manifest for the message-talisman Kaggle bot (see message-talisman/docs/kaggle-ci).
 notebook: dico-nli-ci        # dedicated CI slug; never reuse a hand-run notebook
-sessions: 7            # C3 (cycles.md C3, configs/c3_round.json): 1 anti s7/99 + plain_noswap + final_dry | 2 xlm-r-large retune | 3 Qwen-7B zero-/4-shot | 4 Latxa EU | 5 Mistral-7B EN | 6 Mistral-7B ES | 7 Qwen-14B EN
+sessions: 13           # C3 round 2 (cycles.md C3 round 2, configs/c3r2_round.json): 1 noswap s7/99 + final_dry fp32 | 2-4 Qwen-7B QLoRA s7/99 EN/ES/EU | 5 Latxa-8B EU | 6 Aya-8B EU | 7-8 Mistral-7B EN/ES | 9-11 Llama-3.1-8B EN/ES/EU | 12 Qwen-14B EN | 13 Qwen-7B prompted zs/fs4 (prefill)
 accelerator: gpu       # 2 x Tesla T4
-internet: true         # clone the repo, pip, download models (Qwen2.5-7B 15 GB, Latxa-8B 16 GB, Mistral-7B 14.5 GB, Qwen2.5-14B 30 GB)
+internet: true         # clone the repo, pip (pinned requirements-c3.txt), download models
 budget_hours: 9        # hard limit 9.5 h; run_kaggle.sh: HARD_STOP = start + 7.75 h, partial zip after every job, timeout at HARD_STOP + 30 min
-est_hours: 4.5         # per-session wall, central: s1 1.8 | s2 4.0 | s3 3.8 | s4 4.8 (6.3 if the Qwen 3-epoch fallback is used) | s5 3.8 | s6 6.0 | s7 3.0
-secrets: ["HF_TOKEN"]  # only the gated Llama-3.1-8B fallback (sessions 5-6) needs it; unset after the smoke gates, never printed
+est_hours: 4           # per-session wall, central: s1 1.2 | s2 2.4 | s3 3.6 | s4 3.2 | s5 4.9 | s6 5.3 | s7 3.4 | s8 5.2 | s9 3.7 | s10 5.6 | s11 4.9 | s12 2.7 | s13 3.0
+secrets: ["HF_TOKEN"]  # gated Llama-3.1-8B-Instruct and CohereLabs/aya-expanse-8b; unset after the self-smoke, never printed
 setup: ""
-run: "STAGE=c3_round bash run_kaggle.sh {session}"   # smoke round c3-r0: "STAGE=c3_round C3_SMOKE_ONLY=1 bash run_kaggle.sh {session}"
-# Earlier stages (already run): STAGE=c1_smoke, c1_encoder (C1), c1b_night (C1b), c2_llm_lora C2_CONFIRM=1 (C2).
+run: "STAGE=c3_round C3_CONFIG=configs/c3r2_round.json bash run_kaggle.sh {session}"   # each session self-smokes its own steps first and exits 5 within minutes on any failure
+# Earlier stages (already run): STAGE=c1_smoke, c1_encoder (C1), c1b_night (C1b), c2_llm_lora C2_CONFIRM=1 (C2), c3_round with configs/c3_round.json (c3-r1).

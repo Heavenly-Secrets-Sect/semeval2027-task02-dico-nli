@@ -23,6 +23,13 @@ from .. import data, harness
 from ..c2_llm_lora.prompt import CLASSES
 from ..evalutil import grouped_folds, merged_reference, score
 
+MIN_ANSWER_MASS = 0.5  # hardening brief rule 6: full-vocabulary probability on the valid answer tokens at the answer position
+MASS_ROWS = 16
+
+
+def mass_ok(mass) -> bool:
+    return mass is not None and mass >= MIN_ANSWER_MASS
+
 
 def pick_exemplars(train_rows: list[dict], k: int, seed: int) -> list[tuple[str, str, str]]:
     """k exemplars (text1, text2, label) from TRAINING rows: labels round-robin over CLASSES, distinct pair_ids, fixed order by rng."""
@@ -88,10 +95,21 @@ def run(st: dict, cfg: dict, root: Path, out: Path, shard: str = "0/1", smoke: b
         eng = engine_factory(cfg)
         tr = data.read_rows(data.split_path(root, "train", 1))
         eng.set_exemplars(pick_exemplars(tr, st["k"], 1))
-        p = eng.proba(tr[:8])
-        ok = p.shape == (8, 4) and bool((abs(p.sum(1) - 1) < 1e-3).all()) and bool(__import__("numpy").isfinite(p).all())
-        (out / "smoke_ok.txt").write_text(json.dumps(dict(ok=ok, template=eng.template_mode, prefix_chars=len(eng.prefix))) + "\n")
-        print("ICL SMOKE", ok, eng.template_mode, flush=True)
+        longest = sorted(tr, key=lambda r: -(len(r["text1"]) + len(r["text2"])))[:16]  # real max length, real eval batch
+        p = eng.proba(longest)
+        mass = eng.answer_mass(tr[:MASS_ROWS])
+        keep = set(sorted({r["pair_id"] for r in tr})[:32])
+        closed = [r for r in tr if r["pair_id"] in keep]  # closed pair groups: the scorer needs both directions
+        p64 = eng.proba(closed)
+        pred_classes = sorted({CLASSES[int(x.argmax())] for x in p64})
+        gold = merged_reference(root, 1, Path(tempfile.mkdtemp(prefix="dico_icl_smoke_")) / "ref_t1.csv")
+        sc = score(root, gold, {r["instance_id"]: CLASSES[int(x.argmax())] for r, x in zip(closed, p64)}, {r["instance_id"] for r in closed})
+        print("ICL SMOKE official scorer on closed pair groups:", sc, flush=True)
+        ok = (p.shape == (16, 4) and bool((abs(p.sum(1) - 1) < 1e-3).all()) and bool(__import__("numpy").isfinite(p).all())
+              and mass_ok(mass))
+        (out / "smoke_ok.txt").write_text(json.dumps(dict(ok=ok, template=eng.template_mode, prefix_chars=len(eng.prefix), answer_mass=mass,
+                                                          prefill=eng.prefill, pred_classes_64=pred_classes)) + "\n")
+        print(f"ICL SMOKE {'PASS' if ok else 'FAIL'} {st['arm_id']} template={eng.template_mode} answer_mass={mass} classes={pred_classes}", flush=True)
         return 0 if ok else 5
     si, sn = (int(x) for x in shard.split("/"))
     jobs = job_list(st, root)[si::sn]
@@ -135,19 +153,22 @@ def run(st: dict, cfg: dict, root: Path, out: Path, shard: str = "0/1", smoke: b
             if eng is None:
                 eng = engine_factory(cfg)
             eng.set_exemplars(ex)
+            mass = eng.answer_mass(test[:MASS_ROWS])
+            if not mass_ok(mass):  # fail fast: an invalid readout is not a result
+                raise ValueError(f"answer-token mass {mass} < {MIN_ANSWER_MASS}: readout invalid")
             proba = eng.proba(test)
             if not bool(__import__("numpy").isfinite(proba).all()):
                 raise FloatingPointError("non-finite probabilities")
             write_proba(path, test, proba)
             if job[1] == "chunk":
-                path.with_suffix(".json").write_text(json.dumps(dict(seconds=round(time.time() - t0, 1), n=len(test), template=eng.template_mode)))
+                path.with_suffix(".json").write_text(json.dumps(dict(seconds=round(time.time() - t0, 1), n=len(test), template=eng.template_mode, answer_mass=mass)))
             else:
                 gold = data.split_path(root, "dev", t, "reference") if f == "dev" else merged_reference(root, t, scratch / f"ref_t{t}.csv")
                 pred = {r["instance_id"]: CLASSES[int(p.argmax())] for r, p in zip(test, proba)}
                 sc = score(root, gold, pred, None if f == "dev" else {r["instance_id"] for r in test})
                 rec = dict(arm=arm, track=t, seed=s, fold=f, n=len(test), seconds=round(time.time() - t0, 1), scores=sc, smoke=False,
                            model=cfg["model"], k=st["k"], exemplar_labels=[e[2] for e in ex],
-                           exemplar_sha1=hashlib.sha1(json.dumps(ex, ensure_ascii=False).encode()).hexdigest()[:12], template=eng.template_mode)
+                           exemplar_sha1=hashlib.sha1(json.dumps(ex, ensure_ascii=False).encode()).hexdigest()[:12], template=eng.template_mode, answer_mass=mass)
                 jpath.parent.mkdir(parents=True, exist_ok=True)
                 tmp = jpath.with_suffix(".tmp"); tmp.write_text(json.dumps(rec, ensure_ascii=False)); tmp.replace(jpath)
         except Exception as e:  # noqa: BLE001

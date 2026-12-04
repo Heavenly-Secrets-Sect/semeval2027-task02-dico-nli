@@ -34,8 +34,8 @@ class EncFitter:
     (autocast off) with the same seed; the evaluated rows are predicted only after that decision. OOM -> gradient checkpointing.
     """
 
-    def __init__(self, guard: str | None = None, train=None, predict=None, free=None):
-        self.guard = guard
+    def __init__(self, guard: str | None = None, train=None, predict=None, free=None, fail_collapsed: bool = False):
+        self.guard, self.fail_collapsed = guard, fail_collapsed
         self.train, self.predict, self.free = train or c1run.train_model, predict or c1run.predict_proba, free or c1run.free
         self.grad_ckpt = False
         self.last_info: dict = {}
@@ -69,6 +69,9 @@ class EncFitter:
             model, tok, used = self._fit(train, dict(cfg, autocast=False), arm, lam, seed, device, max_steps)
             stats2 = dict(c1run.LAST_TRAIN)
             info.update(fp32_retry=True, train_retry=stats2, train_collapsed=train_collapsed(stats2))
+            if info["train_collapsed"] and self.fail_collapsed:  # FAILED_TRAINING: not a result (hardening brief rule 5)
+                self.free(model, device)
+                raise RuntimeError(f"FAILED_TRAINING: training loss did not fall after the fp32 retry ({stats2})")
         else:
             info["train_collapsed"] = train_collapsed(stats) if self.guard else None
         out = self.predict(model, tok, test, used, device)  # only now: after the retry decision is final
@@ -91,4 +94,4 @@ def namespace(st: dict, root, out, shard: str, smoke: bool) -> SimpleNamespace:
 
 def run(st: dict, cfg: dict, root, out, shard: str = "0/1", smoke: bool = False) -> int:
     a = namespace(st, root, out, shard, smoke)
-    return c1run.run_jobs(a, cfg, fitter=EncFitter(st.get("guard")))
+    return c1run.run_jobs(a, cfg, fitter=EncFitter(st.get("guard"), fail_collapsed=bool(st.get("fail_on_collapse"))))

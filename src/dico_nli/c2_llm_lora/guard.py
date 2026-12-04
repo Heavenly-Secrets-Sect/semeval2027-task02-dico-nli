@@ -47,6 +47,22 @@ def verdict(proba, gold: list[str], min_n: int = 40, floor: float = 0.35) -> dic
     return dict(bad=bool(bad), finite=finite, n=len(rows), n_pred_classes=n_classes, val_wf1=round(f1, 4))
 
 
+LOSS_RATIO = 0.8  # training sanity: mean loss of the last 20% of micro-steps must be <= 0.8 x the first 20%, and finite
+
+
+class TrainingFailed(RuntimeError):
+    """FAILED_TRAINING: the fit did not learn after one retry; the job is NOT a result (no json written)."""
+
+
+def loss_ok(stats: dict) -> bool:
+    a, b = stats.get("loss_first"), stats.get("loss_last")
+    if a is None or b is None:
+        return True
+    if not (math.isfinite(float(a)) and math.isfinite(float(b))):
+        return False
+    return float(b) <= LOSS_RATIO * float(a)
+
+
 def is_oom(e: BaseException) -> bool:
     return type(e).__name__ == "OutOfMemoryError" or "out of memory" in str(e).lower()
 
@@ -93,9 +109,14 @@ class Guarded:
                 v = dict(bad=False, skipped=True)
                 break
             v = verdict(self.engine.proba(val_rows), [r["label"] for r in val_rows], floor=self.floor)
+            if not loss_ok(stats):
+                v = dict(v, bad=True, loss_not_falling=True)
             info["val"] = v
-            if not v["bad"] or attempt == 1:
+            if not v["bad"]:
                 break
+            if attempt == 1:  # still bad after the retry: FAILED_TRAINING, never a result (hardening brief rule 5)
+                self.engine.release_adapter()
+                raise TrainingFailed(f"FAILED_TRAINING after one retry: {v} loss {stats.get('loss_first')} -> {stats.get('loss_last')}")
             print(f"held-out train split says the fit failed ({v}); retrying once at half lr, new seed", file=sys.stderr, flush=True)
             self.engine.release_adapter()
             info["retried"], scale, s = True, 0.5, seed + 7919

@@ -105,13 +105,14 @@ def main(argv=None) -> int:
     ap.add_argument("--llm", type=Path, nargs="+", required=True)
     ap.add_argument("--root", type=Path, default=data.DEFAULT_ROOT)
     ap.add_argument("--out", type=Path, default=Path("results/c3_offline"))
+    ap.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS), help="c3-r2 pre-registered ensemble: 42 123 2024 7 99")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     scratch = Path(tempfile.mkdtemp(prefix="c3off_"))
     # ---- 1. grouped CV (out-of-fold) only
     cv_seed = {t: {s: seed_scores(a.root, merged_reference(a.root, t, scratch / f"ref{t}.csv"), a.mdeberta, a.llm, t, s, range(FOLDS), True)
-                   for s in SEEDS} for t in TRACKS}
+                   for s in a.seeds} for t in TRACKS}
     rule = hybrid_rule(summarise(cv_seed))
     (a.out / "hybrid_rule.json").write_text(json.dumps(dict(rule=rule, fixed_at=time.strftime("%Y-%m-%dT%H:%M:%S"), from_="grouped-CV OOF only",
                                                              note="written before any dev file was read by this script"), indent=2))
@@ -120,10 +121,10 @@ def main(argv=None) -> int:
     # ---- 2. official dev, read only after the rule file exists
     assert (a.out / "hybrid_rule.json").exists()
     dev_seed = {t: {s: seed_scores(a.root, data.split_path(a.root, "dev", t, "reference"), a.mdeberta, a.llm, t, s, ["dev"], False)
-                    for s in SEEDS} for t in TRACKS}
+                    for s in a.seeds} for t in TRACKS}
     add_hybrid(dev_seed, rule)
     dev = summarise(dev_seed)
-    res = dict(status="EXPLORATORY / POST-HOC (see module docstring)", seeds=list(SEEDS), hybrid_rule=rule, cv=cv, dev=dev,
+    res = dict(status="EXPLORATORY / POST-HOC (see module docstring)", seeds=list(a.seeds), hybrid_rule=rule, cv=cv, dev=dev,
                seconds=round(time.time() - t0, 1))
     (a.out / "c3_offline.json").write_text(json.dumps(res, indent=2))
     for split, tab in (("CV", cv), ("dev", dev)):
