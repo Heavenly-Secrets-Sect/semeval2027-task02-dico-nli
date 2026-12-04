@@ -199,3 +199,26 @@ class Environment(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SmokeDoesNotTripTheLossGuard(unittest.TestCase):
+    """c3-r2 checker: the noswap smoke (2 steps) went 1.4437 -> 1.4587 in c3-r1; the train-loss guard must not fire on a smoke."""
+
+    def _fitter(self, losses):
+        def train(rows, cfg, arm, lam, seed, device, max_steps):
+            enc.c1run.LAST_TRAIN.clear()
+            enc.c1run.LAST_TRAIN.update(losses)
+            return object(), object()
+        return enc.EncFitter(guard="train_loss", fail_collapsed=True, train=train,
+                             predict=lambda *a, **k: [[0.25] * 4], free=lambda *a, **k: None)
+
+    def test_smoke_with_flat_loss_passes(self):
+        f = self._fitter({"loss_first": 1.4437, "loss_last": 1.4587, "loss_finite": True})
+        out = f([], [], {}, "plain", 0.0, 42, "cpu", max_steps=2)
+        self.assertEqual(out, [[0.25] * 4])
+        self.assertIsNone(f.last_info["train_collapsed"])
+
+    def test_real_fit_with_flat_loss_still_fails(self):
+        f = self._fitter({"loss_first": 1.4437, "loss_last": 1.4587, "loss_finite": True})
+        with self.assertRaises(RuntimeError):
+            f([], [], {}, "plain", 0.0, 42, "cpu", max_steps=None)

@@ -63,7 +63,8 @@ class EncFitter:
         model, tok, used = self._fit(train, cfg, arm, lam, seed, device, max_steps)
         stats = dict(c1run.LAST_TRAIN)
         info = dict(train=stats, fp32_retry=False, grad_ckpt=self.grad_ckpt)
-        if self.guard == "train_loss" and train_collapsed(stats):
+        smoke = max_steps is not None  # a 2-step smoke cannot drop the loss by 20%: the guard only judges real fits
+        if self.guard == "train_loss" and not smoke and train_collapsed(stats):
             print(f"TRAIN-LOSS GUARD: training loss did not fall ({stats}); retraining once in full fp32", file=sys.stderr, flush=True)
             self.free(model, device)
             model, tok, used = self._fit(train, dict(cfg, autocast=False), arm, lam, seed, device, max_steps)
@@ -73,7 +74,7 @@ class EncFitter:
                 self.free(model, device)
                 raise RuntimeError(f"FAILED_TRAINING: training loss did not fall after the fp32 retry ({stats2})")
         else:
-            info["train_collapsed"] = train_collapsed(stats) if self.guard else None
+            info["train_collapsed"] = train_collapsed(stats) if (self.guard and not smoke) else None
         out = self.predict(model, tok, test, used, device)  # only now: after the retry decision is final
         self.free(model, device)
         self.last_info = info
