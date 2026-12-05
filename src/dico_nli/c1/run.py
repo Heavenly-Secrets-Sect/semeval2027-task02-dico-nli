@@ -59,6 +59,14 @@ def list_jobs(arms: list[str], tracks, seeds, mixed_seeds, folds: int, dev_check
     return jobs
 
 
+def select_jobs(jobs: list, only) -> list:
+    """Keep only the jobs named in `only` ("t<track>_s<seed>_f<fold>", e.g. a targeted rerun of a few folds); None/empty = all."""
+    if not only:
+        return jobs
+    keep = set(only)
+    return [j for j in jobs if f"t{j[0]}_s{j[1]}_f{j[2]}" in keep]
+
+
 def job_paths(out: Path, a: str, t: int, s: int, f) -> tuple[Path, Path]:
     return out / "jobs" / a / f"t{t}_s{s}_f{f}.json", out / "oof" / a / f"track{t}" / f"s{s}_f{f}.csv"
 
@@ -231,6 +239,8 @@ def run_jobs(a, cfg: dict, fitter=None) -> int:
     if a.smoke:
         a.tracks, seeds, mixed, folds, dev_check = [a.tracks[0]], seeds[:1], mixed[:1], 1, False  # the step's own first track
     jobs = list_jobs([n for n, _ in arms], a.tracks, seeds, mixed, folds, dev_check, getattr(a, "order", "track"))
+    if not a.smoke:
+        jobs = select_jobs(jobs, getattr(a, "only", None))  # c3-r4: targeted fold reruns (the smoke always runs its own first job)
     si, sn = (int(x) for x in a.shard.split("/"))
     jobs = jobs[si::sn]
     lam_of = dict(arms)

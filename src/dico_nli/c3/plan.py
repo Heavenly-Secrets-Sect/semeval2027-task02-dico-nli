@@ -7,11 +7,12 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-CONFIG = ROOT / os.environ.get("C3_CONFIG", "configs/c3_round.json")  # c3-r2: C3_CONFIG=configs/c3r2_round.json
+CONFIG = ROOT / os.environ.get("C3_CONFIG", "configs/c3_round.json")  # c3-r2: configs/c3r2_round.json; c3-r4: configs/c3r4_round.json
 ENC_BASE = ROOT / "configs" / "c1_encoder_mdeberta.json"
 LLM_BASE = ROOT / "configs" / "c2_llm_lora_qwen25_7b.json"
 ARM_ID = re.compile(r"^[a-z0-9][a-z0-9_.\-]*$")
 KINDS = ("enc", "final_dry", "icl", "llm")
+ONLY = re.compile(r"^t([1-4])_s(\d+)_f([0-4]|dev)$")
 
 
 def load(path: Path = CONFIG) -> dict:
@@ -80,5 +81,9 @@ def validate(cfg: dict) -> list[str]:
             if a in seen and seen[a][0] != name and set(seen[a][1]) & set(st["tracks"]):
                 errs.append(f"arm id {a} used by {seen[a][0]} and {name} on overlapping tracks")
             seen.setdefault(a, (name, st["tracks"]))
+        for j in st.get("only", []):  # targeted reruns: every named job must belong to the step's tracks/seeds
+            m = ONLY.match(j)
+            if not m or int(m[1]) not in st["tracks"] or int(m[2]) not in (st["mixed_seeds"] if m[1] == "4" else st["seeds"]):
+                errs.append(f"{name}: bad 'only' job {j!r}")
     return errs
 

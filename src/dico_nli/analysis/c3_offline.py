@@ -4,6 +4,8 @@
 
 DIR (mdeberta) = the C1b model dir holding oof/plain_l0/track<t>/s<seed>_f<fold>.csv; DIR (llm) = C2 session dirs holding
 oof/llm_lora/track<t>/... (one per track). Seeds 42/123/2024 (the LLM's), tracks EN/ES/EU.
+c3-r4 P3 (PROTOCOL 2026-12-05, EU only): `--llm-arm latxa8b_lora --tracks 3 --seeds 42 123 2024 7 99` (Latxa dirs = c3-r3 s5 and
+c3-r4 s1); "mean_EN_ES_EU" is then the EU value and `per_seed` holds the per-seed scores for the 5/5-seeds condition.
 
 Rows (both are per-instance functions of the two systems' probabilities for that instance, so they would be rule-1-safe):
   ens_qwen7b_mdeberta_avg : equal-weight probability average (fixed 0.5/0.5, nothing tuned), per seed.
@@ -55,12 +57,12 @@ def find(dirs: list[Path], arm: str, t: int, name: str) -> Path:
     raise FileNotFoundError(f"{arm} track{t} {name} not under {dirs}")
 
 
-def seed_scores(root: Path, gold: Path, mdirs, ldirs, t: int, s: int, folds, subset_from_file: bool) -> dict:
+def seed_scores(root: Path, gold: Path, mdirs, ldirs, t: int, s: int, folds, subset_from_file: bool, llm_arm: str = "llm_lora") -> dict:
     """{system: {metric: mean over the given folds}} for one track and seed."""
     acc = {k: [] for k in SYSTEMS}
     for f in folds:
         m = read_oof(find(mdirs, "plain_l0", t, f"s{s}_f{f}.csv"))
-        l = read_oof(find(ldirs, "llm_lora", t, f"s{s}_f{f}.csv"))
+        l = read_oof(find(ldirs, llm_arm, t, f"s{s}_f{f}.csv"))
         e = avg(m, l)
         sub = set(m) if subset_from_file else None
         for k, p in (("mdeberta", m), ("llm", l), ("ens", e)):
@@ -84,10 +86,10 @@ def summarise(per_seed: dict) -> dict:
     return out
 
 
-def hybrid_rule(cv: dict) -> dict:
+def hybrid_rule(cv: dict, tracks=TRACKS) -> dict:
     """Per track: the base system (mdeberta or llm) with the higher CV mean wF1; tie -> HardCons; tie -> mdeberta."""
     rule = {}
-    for t in TRACKS:
+    for t in tracks:
         key = lambda k: (cv[k][f"track{t}"]["weighted_f1"][0], cv[k][f"track{t}"]["hard_cons"][0], k == "mdeberta")
         rule[f"track{t}"] = max(("mdeberta", "llm"), key=key)
     return rule
@@ -106,30 +108,34 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=Path, default=data.DEFAULT_ROOT)
     ap.add_argument("--out", type=Path, default=Path("results/c3_offline"))
     ap.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS), help="c3-r2 pre-registered ensemble: 42 123 2024 7 99")
+    ap.add_argument("--llm-arm", default="llm_lora", help="oof arm dir of the LLM member (c3-r4 P3: latxa8b_lora)")
+    ap.add_argument("--tracks", type=int, nargs="+", default=list(TRACKS), help="c3-r4 P3: 3 (EU only)")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     scratch = Path(tempfile.mkdtemp(prefix="c3off_"))
     # ---- 1. grouped CV (out-of-fold) only
-    cv_seed = {t: {s: seed_scores(a.root, merged_reference(a.root, t, scratch / f"ref{t}.csv"), a.mdeberta, a.llm, t, s, range(FOLDS), True)
-                   for s in a.seeds} for t in TRACKS}
-    rule = hybrid_rule(summarise(cv_seed))
+    cv_seed = {t: {s: seed_scores(a.root, merged_reference(a.root, t, scratch / f"ref{t}.csv"), a.mdeberta, a.llm, t, s, range(FOLDS), True, a.llm_arm)
+                   for s in a.seeds} for t in a.tracks}
+    rule = hybrid_rule(summarise(cv_seed), a.tracks)
     (a.out / "hybrid_rule.json").write_text(json.dumps(dict(rule=rule, fixed_at=time.strftime("%Y-%m-%dT%H:%M:%S"), from_="grouped-CV OOF only",
                                                              note="written before any dev file was read by this script"), indent=2))
     add_hybrid(cv_seed, rule)
     cv = summarise(cv_seed)
     # ---- 2. official dev, read only after the rule file exists
     assert (a.out / "hybrid_rule.json").exists()
-    dev_seed = {t: {s: seed_scores(a.root, data.split_path(a.root, "dev", t, "reference"), a.mdeberta, a.llm, t, s, ["dev"], False)
-                    for s in a.seeds} for t in TRACKS}
+    dev_seed = {t: {s: seed_scores(a.root, data.split_path(a.root, "dev", t, "reference"), a.mdeberta, a.llm, t, s, ["dev"], False, a.llm_arm)
+                    for s in a.seeds} for t in a.tracks}
     add_hybrid(dev_seed, rule)
     dev = summarise(dev_seed)
-    res = dict(status="EXPLORATORY / POST-HOC (see module docstring)", seeds=list(a.seeds), hybrid_rule=rule, cv=cv, dev=dev,
+    res = dict(status="EXPLORATORY / POST-HOC (see module docstring)", seeds=list(a.seeds), tracks=list(a.tracks), llm_arm=a.llm_arm,
+               hybrid_rule=rule, cv=cv, dev=dev, per_seed=dict(cv={str(t): {str(s): v for s, v in b.items()} for t, b in cv_seed.items()},
+                                                               dev={str(t): {str(s): v for s, v in b.items()} for t, b in dev_seed.items()}),
                seconds=round(time.time() - t0, 1))
     (a.out / "c3_offline.json").write_text(json.dumps(res, indent=2))
     for split, tab in (("CV", cv), ("dev", dev)):
         for k, row in tab.items():
-            cells = " | ".join(f"{t}: {row[t]['weighted_f1'][0]:.3f}/{row[t]['hard_cons'][0]:.3f}" for t in ("track1", "track2", "track3"))
+            cells = " | ".join(f"track{t}: {row[f'track{t}']['weighted_f1'][0]:.3f}/{row[f'track{t}']['hard_cons'][0]:.3f}" for t in a.tracks)
             m = row["mean_EN_ES_EU"]
             print(f"{split:3s} {k:9s} {cells} | mean {m['weighted_f1'][0]:.3f}±{m['weighted_f1'][1]:.3f}/{m['hard_cons'][0]:.3f}±{m['hard_cons'][1]:.3f}")
     print(f"hybrid rule (CV only): {rule}; {res['seconds']} s")

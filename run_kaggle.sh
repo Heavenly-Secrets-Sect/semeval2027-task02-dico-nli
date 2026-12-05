@@ -231,6 +231,9 @@ case "$STAGE" in
       if [ -z "$(ls "$C3/$step"/jobs/*/*.json "$C3/$step"/track*/check.json 2>/dev/null | head -1)" ]; then
         echo "STEP $step produced NO result" >&2; RC=1     # never 'done' when nothing ran
       fi
+      if [ -f "$C3/$step/STOPPED_AT_DEADLINE.txt" ]; then
+        echo "STEP $step stopped at the job-start deadline guard: incomplete (resume-safe partial results)" >&2; RC=1   # c3-r4: never 'done' when cut short
+      fi
       PYTHONPATH=src python3 -m dico_nli.harness snapshot || true
       echo "HB step $step end elapsed=$(( ($(date +%s) - SESSION_T0) / 60 )) min"
     done

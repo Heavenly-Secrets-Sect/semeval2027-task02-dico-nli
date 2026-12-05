@@ -36,6 +36,8 @@ def fits(now: float, hard_stop: float | None, n_jobs: int, ngpu: int, sec_per_jo
 
 
 def n_jobs(st: dict) -> int:
+    if st.get("only"):
+        return len(st["only"])
     per = 6  # 5 folds + official dev
     return sum(per * (len(st["mixed_seeds"]) if t == 4 else len(st["seeds"])) for t in st["tracks"])
 
@@ -82,8 +84,21 @@ class _Proxy:
         return getattr(self._inner, "last_info", {})
 
 
+def check_only(st: dict) -> list:
+    """Targeted rerun (`only`): the real job list must contain exactly the named jobs (checked in the self-smoke, fails fast)."""
+    if not st.get("only"):
+        return []
+    jobs = c1run.select_jobs(c1run.list_jobs([st["candidates"][0]["arm_id"]], st["tracks"], st["seeds"], st["mixed_seeds"], 5, True, "seed"), st["only"])
+    names = sorted(f"t{t}_s{s}_f{f}" for t, s, f, _ in jobs)
+    if names != sorted(st["only"]):
+        raise SystemExit(f"SELF-SMOKE: 'only' selects {names}, expected {sorted(st['only'])}")
+    print(f"ONLY {st['name']}: {len(names)} jobs {names}", flush=True)
+    return names
+
+
 def smoke(st: dict, root: Path, out: Path, ngpu: int = 2) -> int:
     out.mkdir(parents=True, exist_ok=True)
+    check_only(st)
     res_path = out / "resolved.json"
     if res_path.exists():
         print(f"resolved already: {res_path.read_text()}", flush=True)
@@ -150,6 +165,6 @@ def run(st: dict, root: Path, out: Path, shard: str = "0/1") -> int:
     from ..c2_llm_lora.guard import Guarded
     a = SimpleNamespace(arm="plain", arm_label=cand["arm_id"], lambdas=[0.0], tracks=list(st["tracks"]), seeds=list(st["seeds"]),
                         mixed_seeds=list(st["mixed_seeds"]), folds=None, no_dev_check=False, shard=shard, device="auto", allow_cpu=False,
-                        smoke=False, root=root, out=out, order="seed", deadline=None)
+                        smoke=False, root=root, out=out, order="seed", deadline=None, only=st.get("only"))
     fitter = Guarded(lambda c: LoraEngine(c), holdout_frac=cfg["holdout_frac"], floor=cfg["holdout_floor_wf1"])
     return c1run.run_jobs(a, cfg, fitter=fitter)

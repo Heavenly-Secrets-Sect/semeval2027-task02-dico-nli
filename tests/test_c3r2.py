@@ -188,13 +188,14 @@ class Environment(unittest.TestCase):
         self.assertIn("SELF-SMOKE FAIL $step\" >&2; exit 5", block)
         self.assertIn("SKIPPED", block)
         self.assertIn("produced NO result", block)
-        self.assertIn("tests.test_rule1", block)
+        self.assertIn("-s tests -p 'test_rule1.py'", block)  # by file path since 7c2ec08 (Kaggle's own 'tests' package shadowed ours)
         yml = (REPO / "kaggle-run.yml").read_text()
-        self.assertIn("C3_CONFIG=configs/c3r2_round.json", yml)
+        self.assertRegex(yml, r"C3_CONFIG=configs/c3r[24]_round\.json")  # c3-r2/r3, then c3-r4 (same harness)
         self.assertIn("BUDGET_HOURS=11.5", yml)
         self.assertRegex(yml, r"(?m)^budget_hours: 11\.5\b")
         n = int(re.search(r"^sessions:\s*(\d+)", yml, re.M).group(1))
-        self.assertEqual(n, len(CFG2["sessions"]))
+        cfg = plan.load(REPO / re.search(r"C3_CONFIG=(configs/c3r[24]_round\.json)", yml).group(1))
+        self.assertEqual(n, len(cfg["sessions"]))  # the manifest runs every session of the round it points to
 
 
 if __name__ == "__main__":

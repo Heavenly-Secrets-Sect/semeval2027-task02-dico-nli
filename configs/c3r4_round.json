@@ -1,0 +1,21 @@
+{
+  "_doc": "C3 round 4 (tag c3-r4; no separate r0 release: every session self-smokes each of its steps end to end and exits 5 within minutes on any failure). Run line: STAGE=c3_round C3_CONFIG=configs/c3r4_round.json bash run_kaggle.sh {session}. Same code paths, engine, guard settings and pinned env (requirements-c3.txt) as c3-r3, except the Mistral ES rerun step, which uses the amended held-out floor (PROTOCOL 2026-12-05) on its 4 named folds only. Arm ids immutable; see cycles.md 'C3 round 4'.",
+  "seeds": [42, 123, 2024],
+  "sessions": {
+    "1": {"name": "PRE-REGISTERED P3: Latxa-Llama-3.1-8B-Instruct QLoRA EU seeds 7/99", "steps": ["latxa8b_eu_s7s99"], "est_gpu_h": 6.6},
+    "2": {"name": "Qwen2.5-14B-Instruct QLoRA EN seeds 123/2024 (scale row to 3 seeds)", "steps": ["qwen14b_en_s123s2024"], "est_gpu_h": 10.8},
+    "3": {"name": "EXPLORATORY: Mistral-7B ES rerun of the 4 under-trained folds with held-out floor .60", "steps": ["mistral7b_es_f60"], "est_gpu_h": 3.9}
+  },
+  "steps": {
+    "latxa8b_eu_s7s99": {"kind": "llm", "tracks": [3], "seeds": [7, 99],
+      "candidates": [{"arm_id": "latxa8b_lora", "model": "HiTZ/Latxa-Llama-3.1-8B-Instruct", "quant": "nf4", "prior_sec_per_row": 0.67}],
+      "note": "PRE-REGISTERED P3 component (PROTOCOL 2026-12-05): identical config to c3-r3 latxa8b_eu (seeds 42/123/2024, same arm id, same folds, held-out floor .35); seeds 7/99 complete 5 seeds. c3-r3 measured 1973 s/job."},
+    "qwen14b_en_s123s2024": {"kind": "llm", "tracks": [1], "seeds": [123, 2024],
+      "candidates": [{"arm_id": "qwen14b_lora", "model": "Qwen/Qwen2.5-14B-Instruct", "quant": "nf4", "overrides": {"micro_batch": 4, "slim_head": true}, "prior_sec_per_row": 1.09}],
+      "note": "Exploratory scale row, identical config to c3-r3 qwen14b_en (s42). No fit_check: its projection (4230 s/job x 1.3) over-estimated the measured 3235 s/job and would skip a step that fits (6 jobs per GPU ~5.4 h); the job-start deadline guard still applies and a cut step now exits 6."},
+    "mistral7b_es_f60": {"kind": "llm", "tracks": [2], "seeds": [42, 123],
+      "only": ["t2_s42_f0", "t2_s42_f3", "t2_s123_f2", "t2_s123_f4"],
+      "candidates": [{"arm_id": "mistral7b_lora_f60", "model": "mistralai/Mistral-7B-Instruct-v0.3", "quant": "nf4", "overrides": {"holdout_floor_wf1": 0.60}, "prior_sec_per_row": 1.2}],
+      "note": "EXPLORATORY (PROTOCOL amendment 2026-12-05): the 4 c3-r3 mistral7b_es CV fits whose held-out TRAINING-slice wF1 was .41/.58/.56/.44 (loss_last ~1.05) are rerun with the same seeds and folds under floor .60 (the other 14 fits had held-out wF1 >= .69). A fit below .60 retries once at half lr, new seed (as the 3 c3-r3 s2024 retries that reached .71-.85); still below -> FAILED_TRAINING. Combined offline with the 11 untouched CV folds; dev fits unchanged."}
+  }
+}
