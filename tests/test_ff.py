@@ -297,20 +297,47 @@ class Wiring(unittest.TestCase):
         self.assertIn('-p "$f"', sh)  # unit tests by file path
         self.assertIn("requirements-c3.txt", sh[sh.index("ff_env()"):])
 
-    def test_manifest_is_ff_fit(self):
+    def test_manifest_is_ff_fit_or_ff_test(self):
+        # this file runs as the SELF-SMOKE of both stages: on release day kaggle-run.yml is a copy of configs/kaggle-run.ff_test.yml
+        # (possibly edited for the rehearsal source or the CPU fallback), so the active manifest may be either stage
         y = (REPO / "kaggle-run.yml").read_text()
-        self.assertIn("STAGE=ff_fit", y)
-        self.assertRegex(y, r"(?m)^sessions:\s*2\b")
-        self.assertRegex(y, r"(?m)^accelerator:\s*gpu\b")
-        self.assertRegex(y, r"(?m)^budget_hours:\s*11\.5\b")
-        self.assertRegex(y, r'(?m)^secrets:\s*\["HF_TOKEN"\]')
-        self.assertEqual(int(re.search(r"(?m)^sessions:\s*(\d+)", y).group(1)), len(CFG["fit_sessions"]))
         t = (REPO / "configs" / "kaggle-run.ff_test.yml").read_text()
+
+        def common(m):
+            self.assertRegex(m, r"(?m)^budget_hours:\s*11\.5\b")
+            self.assertRegex(m, r'(?m)^secrets:\s*\["HF_TOKEN"\]')
+            self.assertTrue(1 <= int(re.search(r"(?m)^sessions:\s*(\d+)", m).group(1)) <= 12)
+            self.assertNotRegex(m, r"pip install[^\n]*-U")
+        if "STAGE=ff_test" in y:
+            common(y)
+            self.assertNotIn("STAGE=ff_fit", y)
+        else:
+            self.assertIn("STAGE=ff_fit", y)
+            self.assertRegex(y, r"(?m)^sessions:\s*2\b")
+            self.assertRegex(y, r"(?m)^accelerator:\s*gpu\b")
+            self.assertEqual(int(re.search(r"(?m)^sessions:\s*(\d+)", y).group(1)), len(CFG["fit_sessions"]))
+            common(y)
         self.assertIn("STAGE=ff_test", t)
         self.assertRegex(t, r"(?m)^sessions:\s*1\b")
-        self.assertRegex(t, r'(?m)^secrets:\s*\["HF_TOKEN"\]')
-        for f in (y, t):
-            self.assertNotRegex(f, r"pip install[^\n]*-U")
+        self.assertRegex(t, r"(?m)^accelerator:\s*gpu\b")
+        common(t)
+
+    def test_ff_test_manifest_copy_passes_the_self_smoke_tests(self):
+        """Release day: `cp configs/kaggle-run.ff_test.yml kaggle-run.yml` must not break the unit tests ff_test runs as self-smoke."""
+        import shutil
+        import subprocess
+        import sys
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            shutil.copytree(REPO / "tests", d / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(REPO / "configs", d / "configs")
+            shutil.copy2(REPO / "run_kaggle.sh", d / "run_kaggle.sh")
+            shutil.copytree(REPO / "src", d / "src", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copy2(REPO / "configs" / "kaggle-run.ff_test.yml", d / "kaggle-run.yml")
+            env = dict(os.environ, PYTHONPATH=str(d / "src"), DICO_ROOT=str(TASK_ROOT))
+            r = subprocess.run([sys.executable, "-m", "unittest", "-q", "test_ff.Wiring.test_manifest_is_ff_fit_or_ff_test"],
+                               cwd=d / "tests", env=env, capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stderr[-2000:])
 
 
 if __name__ == "__main__":
