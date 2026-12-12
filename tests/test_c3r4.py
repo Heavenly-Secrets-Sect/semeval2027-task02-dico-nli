@@ -111,6 +111,8 @@ class Rerun(unittest.TestCase):
 
     def test_manifest_points_to_c3r4(self):
         y = (REPO / "kaggle-run.yml").read_text()
+        if "STAGE=c3_round" not in y:
+            self.skipTest("kaggle-run.yml now runs the final-fit round (tests/test_ff.py)")
         self.assertRegex(y, r"(?m)^sessions:\s*3\b")
         self.assertIn(f"C3_CONFIG={RUN_LINE_CFG}", y)
         self.assertRegex(y, r"(?m)^budget_hours:\s*11\.5\b")

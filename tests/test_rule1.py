@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[1] / "src"
-SUBMISSION_PKGS = ["c1", "c1b", "c2_llm_lora", "c3"]
+SUBMISSION_PKGS = ["c1", "c1b", "c2_llm_lora", "c3", "ff"]
 SUBMISSION_FILES = [SRC / "dico_nli" / "data.py", SRC / "dico_nli" / "evalutil.py", SRC / "dico_nli" / "models.py", SRC / "dico_nli" / "harness.py"]
 
 
@@ -45,7 +45,7 @@ class Rule1(unittest.TestCase):
             self.assertNotIn("struct=True", text, f)
 
     def test_dynamic_import_pulls_no_analysis_module(self):
-        code = ("import sys; import dico_nli.data, dico_nli.evalutil, dico_nli.models, dico_nli.c1.units, dico_nli.c1.model, dico_nli.c1.run, dico_nli.c1b.run, dico_nli.c1b.models, dico_nli.c1b.check_smoke, dico_nli.c2_llm_lora.run, dico_nli.c2_llm_lora.guard, dico_nli.c2_llm_lora.prompt, dico_nli.c2_llm_lora.plan, dico_nli.c2_llm_lora.engine, dico_nli.harness, dico_nli.c3.plan, dico_nli.c3.run, dico_nli.c3.enc, dico_nli.c3.final, dico_nli.c3.icl, dico_nli.c3.llm;"
+        code = ("import sys; import dico_nli.data, dico_nli.evalutil, dico_nli.models, dico_nli.c1.units, dico_nli.c1.model, dico_nli.c1.run, dico_nli.c1b.run, dico_nli.c1b.models, dico_nli.c1b.check_smoke, dico_nli.c2_llm_lora.run, dico_nli.c2_llm_lora.guard, dico_nli.c2_llm_lora.prompt, dico_nli.c2_llm_lora.plan, dico_nli.c2_llm_lora.engine, dico_nli.harness, dico_nli.c3.plan, dico_nli.c3.run, dico_nli.c3.enc, dico_nli.c3.final, dico_nli.c3.icl, dico_nli.c3.llm, dico_nli.ff.plan, dico_nli.ff.ensemble, dico_nli.ff.package, dico_nli.ff.testdata, dico_nli.ff.hub, dico_nli.ff.fit, dico_nli.ff.testtime, dico_nli.ff.run;"
                 "bad=[m for m in sys.modules if m.startswith('dico_nli.analysis')]; assert not bad, bad")
         r = subprocess.run([sys.executable, "-c", code], env={"PYTHONPATH": str(SRC), "PATH": "/usr/bin:/bin"}, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)

@@ -11,6 +11,7 @@ import gc
 import math
 import random
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -146,6 +147,28 @@ class LoraEngine:
             if p.requires_grad:
                 p.data = p.data.float()  # fp32 adapter (GradScaler needs fp32 grads); base stays fp16/nf4
 
+    def save_adapter(self, path) -> list[str]:
+        """FF: write the attached LoRA adapter (fp32 weights as trained; never the base) with peft's save_pretrained."""
+        if self.model is None:
+            raise RuntimeError("no adapter attached")
+        self.model.save_pretrained(str(path), safe_serialization=True)
+        return sorted(p.name for p in Path(path).iterdir())
+
+    def load_adapter(self, path):
+        """FF: attach a saved adapter for prediction; LoRA weights in fp32 exactly as during training (`_attach`)."""
+        from peft import PeftModel
+        if self.model is not None:
+            self.release_adapter()
+        self.model = PeftModel.from_pretrained(self.base, str(path), is_trainable=False)
+        n = 0
+        for name, p in self.model.named_parameters():
+            if "lora_" in name:
+                p.data = p.data.float(); n += 1
+        if n == 0:
+            raise RuntimeError(f"adapter at {path} attached no lora weights")
+        self.model.eval()
+        return n
+
     def release_adapter(self):
         if self.model is None:
             self._empty()
@@ -241,9 +264,10 @@ class LoraEngine:
                     loss_first=round(float(np.mean(losses[:max(1, len(losses) // 5)])), 4), loss_last=round(float(np.mean(tail)), 4),
                     peak_mem_gb=round(torch.cuda.max_memory_allocated() / 1e9, 2))
 
-    def proba(self, rows) -> np.ndarray:
-        """Softmax over the four letters, one prompt per row; reads text1/text2 only."""
-        torch, out, bs = self.torch, [], self.cfg.get("eval_batch", 16)
+    def proba(self, rows, bs: int | None = None) -> np.ndarray:
+        """Softmax over the four letters, one prompt per row; reads text1/text2 only. `bs` = 1 is the submission path (FF): no
+        padding, so no two instances ever share a forward pass."""
+        torch, out, bs = self.torch, [], bs or self.cfg.get("eval_batch", 16)
         (self.model if self.model is not None else self.base).eval()
         with torch.no_grad():
             for i in range(0, len(rows), bs):

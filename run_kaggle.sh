@@ -80,8 +80,12 @@ if [ -z "${DICO_INNER:-}" ]; then
 fi
 
 # =============================================================================================== INNER (stage work, no zipping here)
-nvidia-smi -L | grep -q GPU || { echo "no GPU" >&2; exit 2; }
-NGPU="$(nvidia-smi -L | grep -c GPU)"
+if [ "$STAGE" = "ff_test" ] && [ "${FF_ALLOW_CPU:-0}" = "1" ] && ! nvidia-smi -L 2>/dev/null | grep -q GPU; then
+  NGPU=0   # ff_test CPU fallback session (FF_PARTS=enc, accelerator: none): mDeBERTa only
+else
+  nvidia-smi -L | grep -q GPU || { echo "no GPU" >&2; exit 2; }
+  NGPU="$(nvidia-smi -L | grep -c GPU)"
+fi
 
 task_data() {  # clones the public task repo OUTSIDE $WORK so task data never lands in the result zip
   ROOT="${DICO_ROOT:-${WORK%/}_task-repo}"
@@ -100,6 +104,22 @@ par() {  # par <module> <args...>: one worker per GPU, jobs sharded i/NGPU; boun
 }
 c1_install() { pip install -q -r requirements-c1.txt; }
 info() { echo "session=$SESSION stage=$STAGE sha=${CI_SHA:-unknown} ngpu=$NGPU $*" > "$WORK/info.txt"; }
+ff_env() {  # FF stages: pinned env of the last successful round (c3-r4 = requirements-c3.txt), task repo, caches OUTSIDE $WORK
+  pip install -q -r requirements-c3.txt 2>&1 | tee "$WORK/pip_install.log"   # pipefail: a failed install stops the session
+  pip freeze > "$WORK/pip_freeze.txt"
+  task_data
+  export HF_HOME="${HF_HOME:-${WORK%/}_hf}"
+  export FF_STORE="${FF_STORE:-${WORK%/}_ff}"   # adapters, downloaded artifacts and test inputs: never in the result zip
+  mkdir -p "$FF_STORE"
+  case "$SESSION" in ''|*[!0-9]*) echo "session must be an integer" >&2; exit 3 ;; esac
+}
+ff_rule1() {  # by file path: Kaggle's image ships another top-level 'tests' package
+  for f in test_rule1.py test_ff.py; do
+    DICO_ROOT="$ROOT" PYTHONPATH=src python3 -m unittest discover -s tests -p "$f" -q </dev/null > "$WORK/unit_${f%.py}.log" 2>&1 \
+      || { cat "$WORK/unit_${f%.py}.log" >&2; echo "SELF-SMOKE FAIL unit tests $f" >&2; exit 5; }
+  done
+  echo "SELF-SMOKE PASS rule-1 + ff unit tests"
+}
 
 case "$STAGE" in
   smoke)
@@ -239,6 +259,79 @@ case "$STAGE" in
     done
     info "config=$C3_CONFIG steps=[$STEPS]"
     [ $RC -eq 0 ] || { echo "c3_round: some jobs failed or a step produced nothing; finished results are valid" >&2; exit 6; }
+    ;;
+  ff_fit)
+    # FINAL-FIT (cycles.md card FF, PROTOCOL 2026-12-12), BEFORE the test release: train+dev LoRA fits of the frozen system's LLM
+    # components (session 1 Qwen2.5-7B EN/ES, session 2 Latxa-8B EU; 5 seeds each), adapters pushed to the PRIVATE HF repo
+    # (configs/ff_round.json hf_repo), resume-safe (a job already on HF is skipped). Needs HF_TOKEN with write scope (never printed).
+    ff_env
+    echo "HB ff_fit session=$SESSION ngpu=$NGPU hf_token=$([ -n "${HF_TOKEN:-}" ] && echo present || echo absent) store=$FF_STORE"
+    ff_rule1
+    # SELF-SMOKE: private-repo check + tiny upload; the real job path on the first job (load the real base, 2 steps in TRAIN mode
+    # on the 64 longest rows at the real micro-batch, save adapter, reload from disk, batch-1 predict the 16 longest dev rows,
+    # official scorer, upload + verify under _smoke/, remove)
+    CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src python3 -m dico_nli.ff.run fit --session "$SESSION" --smoke --root "$ROOT" --work "$WORK" --store "$FF_STORE" </dev/null \
+      || { echo "SELF-SMOKE FAIL ff_fit" >&2; exit 5; }
+    PYTHONPATH=src python3 -m dico_nli.harness snapshot || { echo "SELF-SMOKE FAIL (partial zip)" >&2; exit 5; }
+    echo "SELF-SMOKE PASS ff_fit elapsed=$(( ($(date +%s) - SESSION_T0) / 60 )) min"
+    RC=0
+    par dico_nli.ff.run fit --session "$SESSION" --root "$ROOT" --work "$WORK" --store "$FF_STORE" || RC=1
+    PYTHONPATH=src python3 -m dico_nli.ff.run fit-summary --session "$SESSION" --work "$WORK" </dev/null || RC=1
+    [ -f "$WORK/ff_fit/STOPPED_AT_DEADLINE.txt" ] && { echo "ff_fit stopped at the job-start deadline guard: incomplete" >&2; RC=1; }
+    info "ff_fit"
+    [ $RC -eq 0 ] || { echo "ff_fit: some fits failed or are missing on HF; finished adapters are valid (re-release resumes)" >&2; exit 6; }
+    ;;
+  ff_test)
+    # TEST-TIME (cycles.md card FF), released after the test data appears. FF_TEST_SOURCE=hf (default: the owner's private HF
+    # dataset, configs/ff_round.json test_hf_repo) | repo | dir | rehearsal (blind dev copy, before the release). Downloads the
+    # adapters (read access only), predicts at batch 1, refits mDeBERTa on train+dev, ensembles (frozen rule + fallbacks),
+    # writes track<t>_predictions.csv and validates them with the organizers' validator. FF_PARTS="enc" + FF_ALLOW_CPU=1 =
+    # CPU fallback session (mDeBERTa only; combine sessions locally with ff.package final).
+    ff_env
+    echo "HB ff_test session=$SESSION ngpu=$NGPU source=${FF_TEST_SOURCE:-hf} parts=${FF_PARTS:-llm enc} hf_token=$([ -n "${HF_TOKEN:-}" ] && echo present || echo absent)"
+    ff_rule1
+    PYTHONPATH=src python3 -m dico_nli.ff.run test-prepare --session "$SESSION" --root "$ROOT" --work "$WORK" --store "$FF_STORE" </dev/null \
+      || { echo "SELF-SMOKE FAIL test-prepare (test input / artifacts)" >&2; exit 5; }
+    LLMS="$(PYTHONPATH=src python3 -m dico_nli.ff.run list-llm --session "$SESSION")" || exit 3
+    for c in $LLMS; do
+      CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src python3 -m dico_nli.ff.run test-llm --component "$c" --smoke --root "$ROOT" --work "$WORK" </dev/null \
+        || { echo "SELF-SMOKE FAIL test-llm $c" >&2; exit 5; }
+    done
+    case " ${FF_PARTS:-llm enc} " in *" enc "*)
+      CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src python3 -m dico_nli.ff.run test-enc --session "$SESSION" --smoke --root "$ROOT" --work "$WORK" </dev/null \
+        || { echo "SELF-SMOKE FAIL test-enc" >&2; exit 5; } ;;
+    esac
+    PYTHONPATH=src python3 -m dico_nli.ff.run test-validator-smoke --root "$ROOT" --work "$WORK" </dev/null || { echo "SELF-SMOKE FAIL validator" >&2; exit 5; }
+    PYTHONPATH=src python3 -m dico_nli.harness snapshot || { echo "SELF-SMOKE FAIL (partial zip)" >&2; exit 5; }
+    echo "SELF-SMOKE PASS ff_test elapsed=$(( ($(date +%s) - SESSION_T0) / 60 )) min"
+    unset HF_TOKEN || true            # adapters, test input and every model are local now; workers never see the token
+    export HF_HUB_OFFLINE=1
+    RC=0
+    if [ -n "$LLMS" ]; then           # phase A: LLM components, one GPU each (round robin), adapters in turn, batch 1
+      G="$NGPU"; [ "$G" -ge 1 ] || G=1
+      pids=()
+      for ((g = 0; g < G; g++)); do
+        ( i=0; rc=0
+          for c in $LLMS; do
+            if [ $(( i % G )) -eq "$g" ]; then
+              CUDA_VISIBLE_DEVICES=$g PYTHONPATH=src python3 -m dico_nli.ff.run test-llm --component "$c" --root "$ROOT" --work "$WORK" </dev/null || rc=1
+            fi
+            i=$((i + 1))
+          done; exit $rc ) &
+        pids+=($!)
+      done
+      for p in "${pids[@]}"; do wait "$p" || RC=1; done
+      PYTHONPATH=src python3 -m dico_nli.harness snapshot || true
+    fi
+    case " ${FF_PARTS:-llm enc} " in *" enc "*)   # phase B: mDeBERTa refits, jobs sharded over the GPUs (CPU: one process)
+      if [ "$NGPU" -ge 1 ]; then par dico_nli.ff.run test-enc --session "$SESSION" --root "$ROOT" --work "$WORK" || RC=1
+      else PYTHONPATH=src python3 -m dico_nli.ff.run test-enc --session "$SESSION" --root "$ROOT" --work "$WORK" </dev/null || RC=1; fi ;;
+    esac
+    [ -f "$WORK/ff_test/STOPPED_AT_DEADLINE.txt" ] && { echo "ff_test stopped at the job-start deadline guard" >&2; RC=1; }
+    FRC=0; PYTHONPATH=src python3 -m dico_nli.ff.run test-final --root "$ROOT" --work "$WORK" </dev/null || FRC=$?
+    info "ff_test source=${FF_TEST_SOURCE:-hf}"
+    [ "$FRC" -eq 0 ] || [ "$FRC" -eq 6 ] || { echo "ff_test: ensemble/validation failed (rc $FRC)" >&2; exit 1; }
+    [ $RC -eq 0 ] && [ "$FRC" -eq 0 ] || { echo "ff_test: valid files written but some component/seed/track failed or fell back (see ff_test/summary.json)" >&2; exit 6; }
     ;;
   *)
     echo "unknown STAGE=$STAGE" >&2; exit 3 ;;

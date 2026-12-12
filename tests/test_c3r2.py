@@ -190,6 +190,8 @@ class Environment(unittest.TestCase):
         self.assertIn("produced NO result", block)
         self.assertIn("-s tests -p 'test_rule1.py'", block)  # by file path since 7c2ec08 (Kaggle's own 'tests' package shadowed ours)
         yml = (REPO / "kaggle-run.yml").read_text()
+        if "STAGE=c3_round" not in yml:  # the manifest moved on to the final-fit round (tests/test_ff.py checks it)
+            return
         self.assertRegex(yml, r"C3_CONFIG=configs/c3r[24]_round\.json")  # c3-r2/r3, then c3-r4 (same harness)
         self.assertIn("BUDGET_HOURS=11.5", yml)
         self.assertRegex(yml, r"(?m)^budget_hours: 11\.5\b")

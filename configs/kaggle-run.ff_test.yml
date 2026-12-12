@@ -1,0 +1,16 @@
+# TEST-TIME manifest for Task 2 (cycles.md card FF). On release day: put the organizers' 4 test CSVs, unchanged, in the PRIVATE HF dataset
+# kietnt0603/semeval2027-task02-dico-nli-test (any folder; file names must contain track1..track4), then:
+#   cp configs/kaggle-run.ff_test.yml kaggle-run.yml && git commit -m "ff_test manifest" kaggle-run.yml && push && release ff-r2 (ask the owner)
+# Rehearsal BEFORE the release (blind dev copy, same path end to end): change FF_TEST_SOURCE=hf to FF_TEST_SOURCE=rehearsal below.
+# Other sources: FF_TEST_SOURCE=repo (organizers publish final_data/test/ in the task GitHub repo), FF_TEST_DIR=<path> with FF_TEST_SOURCE=dir.
+# CPU fallback (GPU queue blocked; mDeBERTa only, PROTOCOL 2026-12-12 fallback): accelerator: none and run
+#   "BUDGET_HOURS=11.5 STAGE=ff_test FF_PARTS=enc FF_ALLOW_CPU=1 FF_TRACKS='<tracks>' bash run_kaggle.sh {session}" (one track set per release; combine locally with ff.package final).
+notebook: dico-nli-ci
+sessions: 1            # one GPU session: LLM inference (Qwen EN/ES 10 adapters on GPU 0, Latxa EU 5 adapters on GPU 1, batch 1) then 20 mDeBERTa refits on train+dev (2 GPUs), ensemble, validator
+accelerator: gpu       # 2 x Tesla T4 (nf4 needs CUDA)
+internet: true         # clone, pip (pinned requirements-c3.txt), base models, adapters + test data from private HF (read access)
+budget_hours: 11.5
+est_hours: 1.8         # central ~3 GPU-h (LLM ~0.5, mDeBERTa ~1.8, setup/self-smoke ~0.5); test size assumed ~ dev size
+secrets: ["HF_TOKEN"]  # read access is enough here; unset after the self-smoke, never printed
+setup: ""
+run: "BUDGET_HOURS=11.5 STAGE=ff_test FF_TEST_SOURCE=hf bash run_kaggle.sh {session}"

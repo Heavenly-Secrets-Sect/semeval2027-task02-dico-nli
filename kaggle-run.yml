@@ -1,11 +1,12 @@
 # Run manifest for the message-talisman Kaggle bot (see message-talisman/docs/kaggle-ci).
 notebook: dico-nli-ci        # dedicated CI slug; never reuse a hand-run notebook
-sessions: 3            # C3 round 4 (cycles.md "C3 round 4", configs/c3r4_round.json): 1 Latxa-8B EU s7/99 (PRE-REG P3) | 2 Qwen-14B EN s123/2024 | 3 Mistral-7B ES 4-fold rerun, held-out floor .60 (exploratory)
-accelerator: gpu       # 2 x Tesla T4
-internet: true         # clone the repo, pip (pinned requirements-c3.txt, identical to c3-r3), download models
-budget_hours: 11.5     # bot max; Kaggle limit 12 h (a started session runs to the cap even at quota 0); HARD_STOP = start + 10.25 h, partial zip after every job, timeout at HARD_STOP + 30 min
-est_hours: 6           # per-session wall, central (c3-r3 measured s/job): s1 3.9 | s2 6.2 | s3 2.5; pessimistic (x1.3 jobs) 4.9 | 7.8 | 3.1, all <= 8.5 planned
-secrets: ["HF_TOKEN"]  # not needed by these three (ungated models) but harmless; unset after the self-smoke, never printed
+sessions: 2            # FINAL-FIT ff-r1 (cycles.md card FF, configs/ff_round.json): 1 Qwen2.5-7B QLoRA EN+ES x 5 seeds (10 fits) | 2 Latxa-8B QLoRA EU x 5 seeds (5 fits); train+dev, adapters -> private HF repo
+accelerator: gpu       # 2 x Tesla T4 (nf4 needs CUDA)
+internet: true         # clone the repo, pip (pinned requirements-c3.txt = c3-r4), download base models, push adapters to HF
+budget_hours: 11.5     # bot max; Kaggle limit 12 h; HARD_STOP = start + 10.25 h, partial zip after every job, timeout at HARD_STOP + 30 min
+est_hours: 3.3         # per-session wall, central: s1 3.3 (5 fits/GPU x ~0.57 h + setup) | s2 2.8 (3 fits on GPU 0 x ~0.78 h); pessimistic x1.3: 4.3 | 3.6
+secrets: ["HF_TOKEN"]  # WRITE scope needed (owner D2): private repo kietnt0603/semeval2027-task02-dico-nli-finalfit; never printed
 setup: ""
-run: "BUDGET_HOURS=11.5 STAGE=c3_round C3_CONFIG=configs/c3r4_round.json bash run_kaggle.sh {session}"   # each session self-smokes its own step first and exits 5 within minutes on any failure
-# Earlier stages (already run): STAGE=c1_smoke, c1_encoder (C1), c1b_night (C1b), c2_llm_lora C2_CONFIRM=1 (C2), c3_round with configs/c3_round.json (c3-r1) and configs/c3r2_round.json (c3-r3).
+run: "BUDGET_HOURS=11.5 STAGE=ff_fit bash run_kaggle.sh {session}"   # each session self-smokes (HF private-repo check + upload, 2-step fit, save/reload, batch-1 predict, scorer) and exits 5 within minutes on any failure; resume-safe (fits already on HF are skipped)
+# Test-time stage (after the test release, 10 Jan 2027): copy configs/kaggle-run.ff_test.yml over this file, commit, release (cycles.md card FF).
+# Earlier stages (already run): STAGE=c1_smoke, c1_encoder (C1), c1b_night (C1b), c2_llm_lora C2_CONFIRM=1 (C2), c3_round with configs/c3_round.json (c3-r1), configs/c3r2_round.json (c3-r3), configs/c3r4_round.json (c3-r4).

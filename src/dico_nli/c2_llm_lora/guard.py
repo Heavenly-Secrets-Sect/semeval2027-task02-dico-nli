@@ -79,6 +79,7 @@ class Guarded:
         self.mb_level = 0  # persists across jobs: once a micro-batch size OOMed it will OOM again
         self.last_info: dict = {}
         self.engine = None
+        self.on_final = None  # FF: callback(engine, info) once the retry decision is final, before the evaluated rows are predicted
 
     def _train(self, fit_rows, cfg, seed, lr_scale):
         while True:
@@ -121,6 +122,8 @@ class Guarded:
             self.engine.release_adapter()
             info["retried"], scale, s = True, 0.5, seed + 7919
         info["val_failed"] = bool(v.get("bad"))
+        if self.on_final is not None:
+            self.on_final(self.engine, info)  # e.g. save the adapter; the evaluated rows are not touched here
         out = self.engine.proba(test)  # only now: after the retry decision is final
         if not all(math.isfinite(float(x)) for row in out for x in row):
             self.engine.release_adapter()

@@ -1,0 +1,30 @@
+{
+  "_doc": "FINAL-FIT round (tag ff-r1 = stage ff_fit; the test-time stage ff_test is released after the test data appears). Frozen system: PROTOCOL 2026-12-12 entry. Components are fitted on official train+dev of their own track, 5 seeds, fit seed = seed x 100 (the C1/C2 official-dev job seed); LLM adapters are pushed to a PRIVATE HF model repo, mDeBERTa is refit inside the test-time session (plan 2.3: a 1.1 GB fp32 model x 20 is not worth storing). See cycles.md card FF.",
+  "seeds": [42, 123, 2024, 7, 99],
+  "min_seeds": 3,
+  "hf_repo": "kietnt0603/semeval2027-task02-dico-nli-finalfit",
+  "test_hf_repo": "kietnt0603/semeval2027-task02-dico-nli-test",
+  "hf_prefix": "ffit",
+  "reload_agreement_min": 0.99,
+  "components": {
+    "qwen7b_lora": {"kind": "llm", "model": "Qwen/Qwen2.5-7B-Instruct", "quant": "nf4", "tracks": [1, 2], "prior_sec_per_row": 0.55,
+                    "note": "= C2/c3-r3 arm llm_lora (P2 member), unchanged config (configs/c2_llm_lora_qwen25_7b.json)"},
+    "latxa8b_lora": {"kind": "llm", "model": "HiTZ/Latxa-Llama-3.1-8B-Instruct", "quant": "nf4", "tracks": [3], "prior_sec_per_row": 0.75,
+                     "note": "= c3-r3/c3-r4 arm latxa8b_lora (P3), unchanged config"},
+    "mdeberta_plain": {"kind": "enc", "model": "microsoft/mdeberta-v3-base", "tracks": [1, 2, 3, 4], "prior_sec_per_row": 0.045,
+                       "note": "= C1b plain_l0 (swap augmentation, lambda 0), configs/c1_encoder_mdeberta.json; EU fits are the pre-registered fallback only"}
+  },
+  "systems": {
+    "1": {"members": ["mdeberta_plain", "qwen7b_lora"], "fallbacks": [["qwen7b_lora"], ["mdeberta_plain"]], "name": "P2 ens_qwen7b_mdeberta_avg5"},
+    "2": {"members": ["mdeberta_plain", "qwen7b_lora"], "fallbacks": [["qwen7b_lora"], ["mdeberta_plain"]], "name": "P2 ens_qwen7b_mdeberta_avg5"},
+    "3": {"members": ["latxa8b_lora"], "fallbacks": [["mdeberta_plain"]], "name": "P3 latxa8b_lora"},
+    "4": {"members": ["mdeberta_plain"], "fallbacks": [], "name": "mDeBERTa plain"}
+  },
+  "fit_sessions": {
+    "1": {"component": "qwen7b_lora", "tracks": [1, 2], "est_gpu_h": 5.7, "est_wall_h": 3.3},
+    "2": {"component": "latxa8b_lora", "tracks": [3], "est_gpu_h": 3.9, "est_wall_h": 2.8}
+  },
+  "test_sessions": {
+    "1": {"components": ["qwen7b_lora", "latxa8b_lora", "mdeberta_plain"], "tracks": [1, 2, 3, 4], "est_gpu_h": 3.0, "est_wall_h": 1.8}
+  }
+}
